@@ -4,7 +4,7 @@
  */
 import { fieldOf, listOf, type House, type HouseEvent, type Light, type NewLight } from '@illumigoon/schemas';
 import { LightLink } from './light-link';
-import { adopt, adoptManifests, idOf, newRecord, stateMarkOf, toLight, type LightRecord } from './light-record';
+import { adopt, adoptManifests, dropHeldLook, idOf, newRecord, stateMarkOf, toLight, type LightRecord } from './light-record';
 import type { FoundLight, Ports } from './ports';
 
 const EMIT_MS = 40;
@@ -184,6 +184,7 @@ export class Fleet {
       return;
     }
     if (type === 'light_refused') {
+      dropHeldLook(record);
       this.emit({ kind: 'refused', lightId: idOf(record), name: record.heartbeat?.device_name ?? record.foundName });
       link.ask('light_state_req', 'light_state_res');
       return;

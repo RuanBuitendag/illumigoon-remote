@@ -34,7 +34,39 @@ export type LightRecord = {
   scheduleMark: number | undefined;
   /** When this app last changed what the light shows. The app already holds that state. */
   ownWriteAt: number;
+  /** The changes of this app that the light has not reported yet. */
+  held: HeldChanges;
 };
+
+/** How long a change of this app wins over what the light reports, while the light is slow to take it. */
+const HOLD_MS = 5000;
+
+type Held<Value> = { readonly value: Value; readonly until: number };
+type HeldChanges = { isOn?: Held<boolean> | undefined; brightness?: Held<number> | undefined; animation?: Held<Animation> | undefined };
+type HeldState = { readonly is_on?: boolean | undefined; readonly brightness?: number | undefined; readonly animation?: Animation | undefined };
+
+const hold = <Value,>(value: Value): Held<Value> => ({ value, until: Date.now() + HOLD_MS });
+const isSameLevel = (a: number, b: number) => Math.abs(a - b) < 0.005;
+const isSameLook = (a: Animation, b: Animation) => a.type === b.type && a.params['name'] === b.params['name'];
+
+/** Remembers a change this app sent, so a report the light sent before it took the change does not undo it. */
+export function holdChange(record: LightRecord, { is_on: isOn, brightness, animation }: HeldState) {
+  const { held } = record;
+  if (isOn !== undefined) held.isOn = hold(isOn);
+  if (brightness !== undefined) held.brightness = hold(brightness);
+  if (animation !== undefined) held.animation = hold(animation);
+}
+
+/** The light refused the look, so what it reports is the truth again. */
+export function dropHeldLook(record: LightRecord) {
+  record.held.animation = undefined;
+}
+
+/** The held value while the light reports another one, until the light agrees or the hold ends. */
+function settle<Value>(held: Held<Value> | undefined, reported: Value, isSame: (a: Value, b: Value) => boolean) {
+  const isOver = !held || Date.now() > held.until || isSame(held.value, reported);
+  return isOver ? { value: reported, held: undefined } : { value: held.value, held };
+}
 
 export function newRecord(address: string, foundName = '', foundId = ''): LightRecord {
   return {
@@ -53,6 +85,7 @@ export function newRecord(address: string, foundName = '', foundId = ''): LightR
     stateMark: '',
     scheduleMark: undefined,
     ownWriteAt: 0,
+    held: {},
   };
 }
 
@@ -172,12 +205,24 @@ export function adoptManifests(record: LightRecord, payload: unknown) {
 
 function adoptState(record: LightRecord, payload: unknown) {
   const state = lightStateSchema.safeParse(payload);
-  if (state.success) record.animation = state.data.animation ?? null;
+  if (!state.success) return;
+  const reported = state.data.animation ?? null;
+  const look = record.held.animation;
+  const isHeld = look !== undefined && Date.now() <= look.until;
+  if (isHeld && !(reported && isSameLook(look.value, reported))) return;
+  record.held.animation = undefined;
+  record.animation = reported;
 }
 
 function adoptHeartbeat(record: LightRecord, payload: unknown) {
   const heartbeat = heartbeatSchema.safeParse(payload);
-  if (heartbeat.success) record.heartbeat = heartbeat.data;
+  if (!heartbeat.success) return;
+  const { held } = record;
+  const isOn = settle(held.isOn, heartbeat.data.is_on, (a, b) => a === b);
+  const brightness = settle(held.brightness, heartbeat.data.brightness, isSameLevel);
+  held.isOn = isOn.held;
+  held.brightness = brightness.held;
+  record.heartbeat = { ...heartbeat.data, is_on: isOn.value, brightness: brightness.value };
 }
 
 function adoptTransitions(record: LightRecord, payload: unknown) {

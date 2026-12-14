@@ -8,7 +8,7 @@ Every command runs on this laptop. Nothing here publishes a build.
 npm run dev
 ```
 
-Open `http://localhost:5180`. The whole API runs in the page on a made-up house of 7 lights in 4 rooms. No real light gets a message. Add `?house=phone` to the address to run the iPhone code path in the browser. A browser cannot search the network, so that house starts with no lights.
+Open `http://localhost:5180`. The whole API runs in the page on a made-up house of 7 lights in 4 rooms. No real light gets a message. Add `?house=phone` to the address to run the iPhone code path in the browser. A browser cannot search the network, so that house starts with no lights. Add `?slow=600` to make each fake light take a change 600 ms late, as a busy mesh of real lights does.
 
 ## In a browser, on the real lights
 

@@ -82,6 +82,30 @@ describe('the writes to one light', () => {
     expect(light?.isOn).toBe(false);
   });
 
+  it('never show the old state again while a slow light takes the change', async () => {
+    harness = await startHarness('in the page');
+    await ready(harness);
+    fakeLight(harness, SHELF).writeDelayMs = 300;
+    const shown: { isOn: boolean; brightness: number; look: unknown }[] = [];
+    const subscription = harness.client.house.watch.subscribe(undefined, {
+      onData: (event) => {
+        const light = event.kind === 'house' ? event.house.lights.find(({ id }) => id === SHELF) : undefined;
+        if (light) shown.push({ isOn: light.isOn, brightness: light.brightness, look: light.animation?.params['name'] });
+      },
+    });
+    await until(() => shown.length > 0, 'the stream is open');
+    const look = shippedLook('breathe').animation;
+    await harness.client.lights.change.mutate({ changes: [{ id: SHELF, state: { is_on: false, brightness: 0.2, animation: look } }] });
+    const from = shown.length;
+    await until(() => !fakeLight(harness, SHELF).isOn, 'the slow light is off');
+    // Heartbeats after the light took the change.
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    subscription.unsubscribe();
+    const after = shown.slice(from);
+    expect(after.length).toBeGreaterThan(0);
+    expect(after.filter((state) => state.isOn || !near(state.brightness, 0.2) || state.look !== look.params['name'])).toEqual([]);
+  });
+
   it('play the longest look of the app', async () => {
     harness = await startHarness('in the page');
     await ready(harness);

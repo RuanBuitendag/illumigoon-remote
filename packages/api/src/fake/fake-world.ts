@@ -55,6 +55,8 @@ export type FakeWorldOptions = {
   /** New lights that wait to be added, by MAC. The first light of the house hears them. */
   readonly newLights?: readonly string[];
   readonly heartbeatMs?: number;
+  /** How long a write takes to land on each light, as on a busy mesh. */
+  readonly writeDelayMs?: number;
   readonly identity?: string;
   readonly publishedLooks?: readonly unknown[];
   readonly latestVersions?: Readonly<Record<string, string>>;
@@ -102,6 +104,7 @@ export function createFakeWorld(options: FakeWorldOptions): FakeWorld {
         plugIn({ id: mac, address: `10.0.0.${nextAddress}`, name, roomId, kind: 'patch' });
       },
     });
+    light.writeDelayMs = options.writeDelayMs ?? 0;
     lights.set(light.address, light);
     announce(light);
     return light;

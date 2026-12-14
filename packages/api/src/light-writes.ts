@@ -4,7 +4,7 @@
  */
 import type { Animation, LightChange, Parameter, PlacesInput, ScheduleEntry } from '@illumigoon/schemas';
 import type { Fleet } from './fleet';
-import { idOf, type LightRecord } from './light-record';
+import { holdChange, idOf, type LightRecord } from './light-record';
 import { lockKey, lockProof } from './lock-keys';
 
 export class LightError extends Error {
@@ -55,6 +55,7 @@ export function animationWithValues(animation: Animation, values: Readonly<Recor
 
 function rememberChange(record: LightRecord, { state }: LightChange) {
   record.ownWriteAt = Date.now();
+  holdChange(record, state);
   if (!record.heartbeat) return;
   record.heartbeat = {
     ...record.heartbeat,

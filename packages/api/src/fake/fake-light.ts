@@ -74,6 +74,8 @@ function hashOf(value: unknown) {
   return hash;
 }
 
+type Handler = (message: Outbound, reply: Send) => void;
+
 export class FakeLight {
   readonly id: string;
   readonly address: string;
@@ -97,6 +99,8 @@ export class FakeLight {
   schedule: ScheduleEntry[];
   /** False for a light that lost power: it opens no socket and sends nothing. */
   isPowered = true;
+  /** How long a write takes to land, as on a busy mesh. The heartbeats go on with the old state. */
+  writeDelayMs = 0;
   /** Every message the light got, for a test to read. */
   readonly received: Outbound[] = [];
   /** The new lights this light hears, which it announces on its own socket. */
@@ -205,9 +209,17 @@ export class FakeLight {
     const isRead = isReadType(message.type);
     // A light drops every write of an app that does not hold its lock.
     const isOpen = isRead || message.type === 'device_lock' || !this.isLockedFor(message.source);
-    if (!isOpen) return;
-    handler(message, reply);
-    if (!isRead) this.beat();
+    if (isOpen) this.handle(handler, message, reply);
+  }
+
+  /** A read gets its answer at once. A write lands after the delay of the light. */
+  private handle(handler: Handler, message: Outbound, reply: Send) {
+    const land = () => {
+      handler(message, reply);
+      if (!isReadType(message.type)) this.beat();
+    };
+    if (isReadType(message.type) || this.writeDelayMs === 0) land();
+    else setTimeout(land, this.writeDelayMs);
   }
 
   private isLockedFor(source: string) {
@@ -278,7 +290,7 @@ export class FakeLight {
     }, 100);
   }
 
-  private readonly handlers: Readonly<Record<string, (message: Outbound, reply: Send) => void>> = {
+  private readonly handlers: Readonly<Record<string, Handler>> = {
     device_info_req: (_message, reply) => {
       const patchFacts = { catalog_hash: 77, defaultTransition: this.transition.id, defaultTransitionMs: this.transition.ms };
       const info = { device_id: this.id, firmware_version: this.firmwareVersion, ...(this.kind === 'patch' ? patchFacts : {}) };

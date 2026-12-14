@@ -31,6 +31,11 @@ export function fakeBackend(options: FakeWorldOptions = demoHouse()): Backend {
   return inPageBackend(createApi(createFakeWorld(options)));
 }
 
+/** The made-up house, with lights that take each change this many milliseconds late. */
+export function fakeHouse(writeDelayMs: number): Backend {
+  return fakeBackend({ ...demoHouse(), writeDelayMs });
+}
+
 /** The adapters of the phone load only here: a house of fake lights never loads the plugins of the phone. */
 export async function phoneBackend(): Promise<Backend> {
   const { phonePorts, readOldPhoneData } = await import('@illumigoon/api/browser');
