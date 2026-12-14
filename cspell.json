@@ -17,5 +17,5 @@
     "docs/ux-concept-screens",
     "cspell.json"
   ],
-  "words": ["Bitwig", "capgo", "Crossfade", "crossfade", "dont", "Endlesss", "Freiberg", "HEAPU", "Illumigoon", "illumigoon", "keyval", "mhaberler", "modulight", "Nanoleaf", "nums", "Perlin", "perlin", "posterize", "Posterize", "Pressable", "pressable", "Rauno", "rrggbb", "Ruan", "ruanbuitendag", "ruanb", "sched", "valuetext", "zeroconf"]
+  "words": ["Bitwig", "capgo", "Crossfade", "crossfade", "dont", "Endlesss", "Freiberg", "HEAPU", "Illumigoon", "illumigoon", "keyval", "mhaberler", "modulight", "Nanoleaf", "nums", "Perlin", "perlin", "posterize", "Posterize", "Pressable", "pressable", "Rauno", "rrggbb", "Ruan", "ruanbuitendag", "ruanb", "sched", "unstub", "valuetext", "zeroconf"]
 }

@@ -4,6 +4,9 @@
  * when a person asks. The laptop app and the browser have no update here.
  */
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
+// A static import, as in the old app. A plugin answers every property, also `then`, so an async
+// function that returns it never settles: web-13.35 to web-13.38 hung here and never updated.
+import { CapacitorUpdater as plugin } from '@capgo/capacitor-updater';
 import { latestAppSchema } from '@illumigoon/schemas';
 import { useSyncExternalStore } from 'react';
 
@@ -38,11 +41,6 @@ function subscribe(listener: () => void) {
   };
 }
 
-async function updater() {
-  const { CapacitorUpdater } = await import('@capgo/capacitor-updater');
-  return CapacitorUpdater;
-}
-
 async function readLatest() {
   // The plugin types the body as any. The schema below decides what it is.
   const response: { readonly status: number; readonly data: unknown } = await CapacitorHttp.get({
@@ -58,7 +56,6 @@ async function readLatest() {
 async function fetchUpdate() {
   const { version, checksum } = await readLatest();
   if (version === APP_VERSION) return;
-  const plugin = await updater();
   const { bundles } = await plugin.list();
   const known = bundles.find((bundle) => bundle.version === version);
   // The plugin went back from this build after it failed to start. Download it again: the fault may be gone.
@@ -88,7 +85,7 @@ function checkForUpdate() {
 
 function installUpdate() {
   const { ready } = state;
-  if (ready) void updater().then((plugin) => plugin.set({ id: ready.id }));
+  if (ready) void plugin.set({ id: ready.id });
 }
 
 /** Checks now and each time the app comes back to the front. Starts before the lights, so a build with a fault can still update. */
