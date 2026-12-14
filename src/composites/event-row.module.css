@@ -1,0 +1,42 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-hit);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.when {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.what {
+  overflow: hidden;
+  font-size: var(--type-label-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+}
+
+/* An event that does not run now steps back, and a person can still read it. */
+.faded .when,
+.faded .what,
+.faded .detail {
+  color: var(--color-text-faint);
+}

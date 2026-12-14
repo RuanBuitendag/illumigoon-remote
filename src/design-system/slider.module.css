@@ -1,0 +1,100 @@
+/* A name, a value, and one thin line under them. The whole row takes the drag. */
+.slider {
+  composes: rangeFrame from './shared.module.css';
+  position: relative;
+  display: block;
+  height: var(--size-slider);
+  cursor: ew-resize;
+
+  --slider-line-at: var(--space-3);
+}
+
+.slider::before,
+.paint {
+  position: absolute;
+  bottom: var(--slider-line-at);
+  left: 0;
+  height: var(--size-line);
+  border-radius: var(--radius-full);
+  content: '';
+}
+
+.slider::before {
+  right: 0;
+  background: var(--color-line);
+}
+
+.paint {
+  background: var(--slider-paint);
+}
+
+.fill .paint {
+  width: var(--slider-share);
+}
+
+/* A scale to pick a point on shows all of itself, a little thicker. */
+.pick .paint {
+  width: 100%;
+  height: var(--space-1);
+  margin-bottom: calc(var(--size-line) / -2);
+}
+
+.ring {
+  position: absolute;
+  bottom: calc(var(--slider-line-at) + var(--size-line) / 2);
+  composes: needle from './shared.module.css';
+  left: var(--slider-share);
+  transform: translate(-50%, 50%);
+}
+
+.slider:active .ring {
+  height: var(--space-6);
+}
+
+/* How far a mover carries the value: a band on the line, and a dot at the value now. */
+.band,
+.needle {
+  position: absolute;
+  bottom: calc(var(--slider-line-at) + var(--size-line) / 2);
+  pointer-events: none;
+}
+
+.band {
+  left: var(--slider-band-from);
+  width: calc(var(--slider-band-to) - var(--slider-band-from));
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+  opacity: 0.25;
+  transform: translateY(50%);
+}
+
+.needle {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-attention);
+  transform: translate(-50%, 50%);
+}
+
+.text {
+  position: absolute;
+  inset: 0 0 calc(var(--slider-line-at) + var(--space-3));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-text);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  pointer-events: none;
+}
+
+.value {
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider:active .value {
+  color: var(--color-text);
+}

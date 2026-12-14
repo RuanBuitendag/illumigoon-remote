@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "css": { "linter": { "enabled": false } },
+  "files": {
+    "includes": [
+      "src/**", "packages/**", "electron/**", "scripts/**", ".storybook/**", "*.ts", "*.mjs",
+      "!packages/engine", "!packages/api/src/shipped", "!**/*.module.d.css.ts", "!**/*.css"
+    ]
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "complexity": {
+        "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } },
+        // TypeScript runs with noPropertyAccessFromIndexSignature, which demands the brackets this rule removes.
+        "useLiteralKeys": "off"
+      },
+      "suspicious": {
+        // `then` is a field of the schedule message that the firmware reads. The app cannot rename it.
+        "noThenProperty": "off"
+      },
+      "a11y": {
+        // The design system draws its own controls. A native fieldset, meter or radio input cannot take
+        // the tokens, and an element with a role and a label says the same to a screen reader.
+        "useSemanticElements": "off"
+      }
+    }
+  }
+}

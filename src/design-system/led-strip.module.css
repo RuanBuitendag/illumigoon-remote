@@ -1,0 +1,42 @@
+.stage,
+.lane,
+.key,
+.mini {
+  position: relative;
+  width: 100%;
+}
+
+.stage {
+  height: var(--size-strip-stage);
+}
+
+.key {
+  height: var(--size-strip-key);
+}
+
+.lane {
+  height: var(--size-strip-lane);
+}
+
+.mini {
+  height: var(--size-strip-mini);
+}
+
+.leds,
+.glow {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-small);
+}
+
+/* The light on the wall behind the strip. */
+.glow {
+  inset: calc(var(--space-3) * -1) calc(var(--space-2) * -1);
+  height: auto;
+  width: auto;
+  filter: blur(var(--blur-glow)) saturate(1.6) brightness(1.6);
+  opacity: var(--opacity-glow);
+}

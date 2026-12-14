@@ -1,0 +1,46 @@
+.toast {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--size-dock) + var(--space-3) + env(safe-area-inset-bottom));
+  left: var(--space-4);
+  z-index: var(--layer-toast);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: calc(var(--size-sheet-max) - var(--space-8));
+  min-height: var(--size-hit);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-5);
+  border-radius: var(--radius-full);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  animation: rise var(--duration-normal) var(--easing-standard);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action {
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-on-selected);
+  color: var(--color-selected);
+  font: inherit;
+  cursor: pointer;
+}

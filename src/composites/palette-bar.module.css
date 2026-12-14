@@ -1,0 +1,20 @@
+.bar {
+  display: block;
+  width: 100%;
+  height: var(--size-hit);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--palette-bar-paint);
+  cursor: pointer;
+  transition: transform var(--duration-quick) var(--easing-standard);
+}
+
+.bar:active {
+  transform: scale(0.98);
+}
+
+.bar:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: var(--space-1);
+}

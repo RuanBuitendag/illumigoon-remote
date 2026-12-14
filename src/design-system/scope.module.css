@@ -1,0 +1,7 @@
+.scope {
+  display: block;
+  flex: none;
+  width: var(--size-scope-width);
+  height: var(--size-scope-height);
+  color: inherit;
+}

@@ -1,0 +1,171 @@
+/* Layout only. Every look comes from the design system and the composites. */
+
+/* The app fills the window and scrolls inside. The dock, the sheets and the notice stay in this box. */
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding-top: var(--inset-top);
+  overflow: hidden;
+  contain: layout;
+  background: var(--color-background);
+}
+
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--size-sheet-max);
+  min-height: 0;
+  margin: 0 auto;
+  overflow: clip auto;
+  scrollbar-width: none;
+  padding: 0 var(--space-5) calc(var(--size-dock) + var(--space-10));
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+/* The target and its lights stay while the panel under them scrolls. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  background: var(--color-background);
+}
+
+.stage {
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+.title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--size-hit);
+}
+
+.title > :first-child {
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+
+.panel {
+  padding-top: var(--space-2);
+  animation: panel var(--duration-slow) var(--easing-standard);
+}
+
+@keyframes panel {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(var(--space-5) * -1);
+  padding: 0 var(--space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.movers {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.keys,
+.palettes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 calc(var(--space-3) * -1);
+}
+
+.palettes {
+  gap: var(--space-3) var(--space-2);
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.inline > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.nested {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 0 var(--space-4) var(--space-4);
+}
+
+.times {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.times > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.heard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.swatch {
+  width: var(--size-hit);
+  height: var(--space-5);
+  border-radius: var(--radius-small);
+}
+
+.buildBar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--layer-dock);
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--color-background) 40%);
+}

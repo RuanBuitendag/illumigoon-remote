@@ -1,0 +1,50 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-sheet);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: var(--color-scrim);
+  animation: fade-in var(--duration-normal) var(--easing-standard);
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--size-sheet-max);
+  max-height: 85vh;
+  padding: var(--space-3) var(--space-5) calc(var(--space-8) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border-radius: var(--radius-large) var(--radius-large) 0 0;
+  background: var(--color-overlay);
+  box-shadow: var(--shadow-overlay);
+  animation: rise var(--duration-slow) var(--easing-standard);
+}
+
+.handle {
+  align-self: center;
+  width: var(--size-handle);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-line);
+}
+
+@keyframes rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

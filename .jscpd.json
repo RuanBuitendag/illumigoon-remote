@@ -1,0 +1,9 @@
+{
+  "threshold": 0,
+  "minTokens": 50,
+  "minLines": 5,
+  "reporters": ["console"],
+  "gitignore": false,
+  "pattern": "{src,packages,electron,scripts,.storybook}/**/*.{ts,tsx,mjs,css}",
+  "ignore": ["**/node_modules/**", "**/*.module.d.css.ts", "packages/engine/**", "packages/api/src/shipped/**", "src/domain/catalog.ts"]
+}

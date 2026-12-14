@@ -1,0 +1,221 @@
+/* What the API remembers of one light, and how that becomes the `Light` the app shows. */
+import {
+  deviceInfoSchema,
+  heartbeatSchema,
+  lightStateSchema,
+  manifestsResponseSchema,
+  scheduleResponseSchema,
+  transitionsResponseSchema,
+  type Animation,
+  type DeviceInfo,
+  type Heartbeat,
+  type Light,
+  type Manifest,
+  type ScheduleEntry,
+  type Transition,
+} from '@illumigoon/schemas';
+
+export type LightRecord = {
+  readonly address: string;
+  /** The name the search gave, shown until the light sends its own. */
+  foundName: string;
+  foundId: string;
+  isOnline: boolean;
+  info: DeviceInfo | null;
+  heartbeat: Heartbeat | null;
+  animation: Animation | null;
+  manifests: readonly Manifest[];
+  transitions: readonly Transition[];
+  transition: { id: string; ms: number } | null;
+  schedule: readonly ScheduleEntry[];
+  updateServer: string;
+  /** The marks of the heartbeat that the last read of state and schedule answered. */
+  stateMark: string;
+  scheduleMark: number | undefined;
+  /** When this app last changed what the light shows. The app already holds that state. */
+  ownWriteAt: number;
+};
+
+export function newRecord(address: string, foundName = '', foundId = ''): LightRecord {
+  return {
+    address,
+    foundName,
+    foundId: foundId.toUpperCase(),
+    isOnline: false,
+    info: null,
+    heartbeat: null,
+    animation: null,
+    manifests: [],
+    transitions: [],
+    transition: null,
+    schedule: [],
+    updateServer: '',
+    stateMark: '',
+    scheduleMark: undefined,
+    ownWriteAt: 0,
+  };
+}
+
+export const idOf = (record: LightRecord) => record.info?.device_id.toUpperCase() ?? (record.foundId || record.address);
+
+/** The heartbeat fields that move when what the light shows changed, from here or elsewhere. */
+export function stateMarkOf(heartbeat: Heartbeat) {
+  return [heartbeat.state_hash, heartbeat.patch, heartbeat.pv, heartbeat.vh].join('/');
+}
+
+const versionParts = (version: string) => /^v?(\d[\d.]*)/.exec(version.trim())?.[1]?.split('.').map(Number);
+
+function isOlderVersion(version: string, latest: string) {
+  const mine = versionParts(version);
+  const theirs = versionParts(latest);
+  if (!mine || !theirs) return false;
+  for (let index = 0; index < Math.max(mine.length, theirs.length); index += 1) {
+    const difference = (mine.at(index) ?? 0) - (theirs.at(index) ?? 0);
+    if (difference !== 0) return difference < 0;
+  }
+  return false;
+}
+
+export type Projection = {
+  readonly identity: string;
+  readonly now: number;
+  readonly latestVersions: ReadonlyMap<string, ReadonlyMap<string, string>>;
+};
+
+function lockOf(heartbeat: Heartbeat | null, { identity, now }: Projection) {
+  const by = heartbeat?.locked_by ?? '';
+  const until = heartbeat?.lock_until ?? 0;
+  return by !== '' && until > now ? { by, until, isMine: by === identity } : null;
+}
+
+function nightlyLockOf(heartbeat: Heartbeat | null, identity: string) {
+  const nightly = heartbeat?.lock_sched;
+  if (!nightly || nightly.enabled === false) return null;
+  return { start: nightly.start, end: nightly.end, isMine: nightly.owner === identity };
+}
+
+const versionOf = (record: LightRecord) => record.heartbeat?.firmware_version ?? record.info?.firmware_version ?? '';
+
+function updateVersionOf(record: LightRecord, { latestVersions }: Projection) {
+  const version = versionOf(record);
+  const latest = latestVersions.get(record.updateServer)?.get(record.heartbeat?.ota_tag ?? '');
+  return latest !== undefined && isOlderVersion(version, latest) ? latest : null;
+}
+
+/** Who the light is and where it is. */
+const placeOf = (record: LightRecord) => ({
+  id: idOf(record),
+  address: record.address,
+  name: record.heartbeat?.device_name ?? record.foundName,
+  roomId: record.heartbeat?.room_id ?? '',
+  place: { slot: record.heartbeat?.room_slot ?? 0, count: record.heartbeat?.room_count ?? 1 },
+  isOnline: record.isOnline,
+});
+
+const powerOf = (heartbeat: LightRecord['heartbeat']) => ({
+  isOn: heartbeat?.is_on ?? false,
+  brightness: heartbeat?.brightness ?? 0,
+  isMaster: heartbeat?.is_master ?? false,
+});
+
+const firmwareOf = (record: LightRecord, projection: Projection) => ({
+  firmwareVersion: versionOf(record),
+  otaTag: record.heartbeat?.ota_tag ?? '',
+  otaAuto: record.heartbeat?.ota_auto ?? false,
+  updateVersion: updateVersionOf(record, projection),
+});
+
+/** What the light plays and what it can play. */
+const playOf = (record: LightRecord) => ({
+  animation: record.animation,
+  manifests: [...record.manifests],
+  playsPatches: record.info?.catalog_hash !== undefined || record.animation?.type === 'patch',
+  keepsSchedules: record.heartbeat?.light_sched_hash !== undefined,
+  transitions: [...record.transitions],
+  transition: record.transition,
+  schedule: [...record.schedule],
+});
+
+export function toLight(record: LightRecord, projection: Projection): Light {
+  return {
+    ...placeOf(record),
+    ...powerOf(record.heartbeat),
+    ...firmwareOf(record, projection),
+    lock: lockOf(record.heartbeat, projection),
+    nightlyLock: nightlyLockOf(record.heartbeat, projection.identity),
+    ...playOf(record),
+  };
+}
+
+/** The built-in looks that only the firmware uses. A person never picks them. */
+const INTERNAL_LOOKS = new Set(['identify', 'progress_line', 'wifi_strength']);
+
+function adoptInfo(record: LightRecord, payload: unknown) {
+  const info = deviceInfoSchema.safeParse(payload);
+  if (!info.success) return;
+  record.info = info.data;
+  record.isOnline = true;
+  if (info.data.defaultTransition !== undefined) {
+    record.transition = { id: info.data.defaultTransition, ms: info.data.defaultTransitionMs ?? 0 };
+  }
+}
+
+export function adoptManifests(record: LightRecord, payload: unknown) {
+  const answer = manifestsResponseSchema.safeParse(payload);
+  if (!answer.success) return;
+  record.manifests = answer.data.manifests.filter(({ id }) => !INTERNAL_LOOKS.has(id));
+  if (answer.data.transitions) record.transitions = answer.data.transitions;
+  if (answer.data.defaultTransition !== undefined && record.transition === null) {
+    record.transition = { id: answer.data.defaultTransition, ms: answer.data.defaultTransitionMs ?? 0 };
+  }
+}
+
+function adoptState(record: LightRecord, payload: unknown) {
+  const state = lightStateSchema.safeParse(payload);
+  if (state.success) record.animation = state.data.animation ?? null;
+}
+
+function adoptHeartbeat(record: LightRecord, payload: unknown) {
+  const heartbeat = heartbeatSchema.safeParse(payload);
+  if (heartbeat.success) record.heartbeat = heartbeat.data;
+}
+
+function adoptTransitions(record: LightRecord, payload: unknown) {
+  const answer = transitionsResponseSchema.safeParse(payload);
+  if (answer.success) record.transitions = answer.data.transitions;
+}
+
+function adoptSchedule(record: LightRecord, payload: unknown) {
+  const answer = scheduleResponseSchema.safeParse(payload);
+  if (answer.success) record.schedule = answer.data.entries;
+}
+
+function adoptConfig(record: LightRecord, payload: unknown) {
+  if (typeof payload !== 'object' || payload === null) return;
+  const { key, value } = payload as { key?: unknown; value?: unknown };
+  if (key === 'ota_url' && typeof value === 'string') record.updateServer = withoutEndSlashes(value);
+}
+
+const ADOPTERS = new Map<string, (record: LightRecord, payload: unknown) => void>(Object.entries({
+  device_info_res: adoptInfo,
+  heartbeat_ws: adoptHeartbeat,
+  light_state_res: adoptState,
+  light_manifests_res: adoptManifests,
+  light_transitions_res: adoptTransitions,
+  light_schedule_res: adoptSchedule,
+  device_config_res: adoptConfig,
+}));
+
+/** Writes one message of a light into its record. Returns false for a type the record does not keep. */
+export function adopt(record: LightRecord, type: string, payload: unknown): boolean {
+  const adopter = ADOPTERS.get(type);
+  if (!adopter) return false;
+  adopter(record, payload);
+  return true;
+}
+
+function withoutEndSlashes(text: string): string {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === '/') end -= 1;
+  return text.slice(0, end);
+}

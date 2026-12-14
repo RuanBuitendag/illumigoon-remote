@@ -1,0 +1,47 @@
+.ribbon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.band {
+  position: relative;
+  height: var(--size-ribbon-day);
+  border-radius: var(--radius-small);
+  background: var(--color-track);
+}
+
+.span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-small);
+  background: var(--span-paint);
+}
+
+.hold {
+  top: auto;
+  height: var(--space-2);
+  background: repeating-linear-gradient(135deg, var(--color-text) 0 3px, transparent 3px 6px);
+}
+
+.faded {
+  opacity: 0.3;
+}
+
+.now {
+  position: absolute;
+  top: calc(var(--space-1) * -1);
+  bottom: calc(var(--space-1) * -1);
+  width: var(--size-line);
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+  box-shadow: var(--shadow-now);
+  transform: translateX(-50%);
+}
+
+.hours {
+  display: flex;
+  composes: captionNumbers from './shared.module.css';
+  justify-content: space-between;
+}

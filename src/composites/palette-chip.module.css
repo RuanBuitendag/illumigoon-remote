@@ -1,0 +1,49 @@
+.chip {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  width: var(--size-pad);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-faint);
+  font: inherit;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-label-weight);
+  text-align: left;
+  cursor: pointer;
+}
+
+.swatch {
+  height: var(--size-swatch);
+  border-radius: var(--radius-full);
+  background: var(--chip-paint);
+  transition: box-shadow var(--duration-normal) var(--easing-standard);
+}
+
+.name {
+  padding-left: var(--space-1);
+  white-space: nowrap;
+}
+
+.chip:hover {
+  color: var(--color-text-muted);
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--color-text);
+}
+
+.chip[aria-pressed='true'] .swatch {
+  box-shadow: var(--shadow-chosen);
+}
+
+.chip:focus-visible {
+  outline: none;
+}
+
+.chip:focus-visible .swatch {
+  outline: var(--border-focus);
+  outline-offset: var(--space-2);
+}

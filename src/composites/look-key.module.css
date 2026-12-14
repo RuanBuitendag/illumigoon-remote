@@ -1,0 +1,57 @@
+@property --look-key-turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.key {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-medium);
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  margin-top: calc(var(--space-1) * -1);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+}
+
+/* The line that travels round the key that plays now. */
+.playing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: var(--size-line);
+  border-radius: inherit;
+  background: conic-gradient(from var(--look-key-turn), var(--color-line) 0 55%, var(--color-selected));
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: travel var(--duration-travel) linear infinite;
+  pointer-events: none;
+}
+
+@keyframes travel {
+  to {
+    --look-key-turn: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing::before {
+    animation: none;
+    background: var(--color-selected);
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@illumigoon/engine",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The patch engine of the firmware as WebAssembly. Generated; do not edit.",
+  "exports": {
+    ".": {
+      "types": "./engine.d.mts",
+      "default": "./engine.mjs"
+    },
+    "./engine.wasm": "./engine.wasm"
+  }
+}

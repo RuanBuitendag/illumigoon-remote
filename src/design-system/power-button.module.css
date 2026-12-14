@@ -1,0 +1,55 @@
+/* A thin line symbol: dim when off; when on, a bright line draws over it and glows. */
+.power {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-hit);
+  height: var(--size-hit);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  transition: transform var(--duration-quick) var(--easing-standard);
+}
+
+.power svg {
+  width: var(--space-8);
+  height: var(--space-8);
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.lit {
+  stroke: var(--color-text);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--duration-slow) var(--easing-standard);
+}
+
+.power[aria-pressed='true'] .lit {
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 6px var(--color-text));
+}
+
+.power:hover {
+  color: var(--color-text-muted);
+}
+
+.power:active {
+  transform: scale(0.9);
+}
+
+.power:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+.power:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

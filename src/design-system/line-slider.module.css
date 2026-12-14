@@ -1,0 +1,48 @@
+.slider {
+  composes: rangeFrame from './shared.module.css';
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--size-hit);
+  cursor: ew-resize;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: var(--size-line);
+  border-radius: var(--radius-full);
+  background: var(--color-line);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--line-share);
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  composes: needle from './shared.module.css';
+  left: var(--line-share);
+  transform: translate(-50%, -50%);
+}
+
+.slider:active .thumb {
+  height: var(--space-6);
+}
+
+.value {
+  flex: none;
+  composes: captionNumbers from './shared.module.css';
+  min-width: var(--space-8);
+  text-align: right;
+}
+
+.slider:active .value {
+  color: var(--color-text);
+}

@@ -1,0 +1,38 @@
+.pressable {
+  display: block;
+  width: 100%;
+  min-height: var(--size-hit);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--duration-quick) var(--easing-standard),
+    opacity var(--duration-quick) var(--easing-standard);
+}
+
+.pressable:hover {
+  opacity: 0.88;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+.pressable:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+.pressable:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}

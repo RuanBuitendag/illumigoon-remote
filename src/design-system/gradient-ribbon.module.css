@@ -1,0 +1,55 @@
+.ribbon {
+  position: relative;
+  height: var(--size-ribbon);
+}
+
+.glow,
+.band {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-large);
+  background: var(--ribbon-paint);
+}
+
+.glow {
+  inset: var(--space-4) var(--space-2) calc(var(--space-6) * -1);
+  filter: blur(var(--blur-glow));
+  opacity: var(--opacity-glow);
+}
+
+.stop {
+  position: absolute;
+  top: 50%;
+  width: var(--size-swatch);
+  height: var(--size-swatch);
+  padding: 0;
+  border: var(--border-handle);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-handle);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform var(--duration-normal) var(--easing-standard),
+    border-color var(--duration-normal) var(--easing-standard);
+}
+
+/* The tap area is larger than the dot. */
+.stop::after {
+  position: absolute;
+  inset: calc(var(--space-2) * -1);
+  content: '';
+}
+
+.stop:hover {
+  border-color: var(--color-selected);
+}
+
+.stop[aria-pressed='true'] {
+  border-color: var(--color-selected);
+  transform: translate(-50%, -50%) scale(1.35);
+}
+
+.stop:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: var(--space-1);
+}

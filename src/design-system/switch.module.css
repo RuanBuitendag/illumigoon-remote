@@ -1,0 +1,54 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--size-hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  composes: labelType from './shared.module.css';
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.track {
+  flex: none;
+  width: 48px;
+  height: 28px;
+  padding: var(--space-inset);
+  border-radius: var(--radius-full);
+  background: var(--color-track);
+  transition: background var(--duration-quick) var(--easing-standard);
+}
+
+.thumb {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-faint);
+  transition: transform var(--duration-normal) var(--easing-standard), background var(--duration-quick);
+}
+
+.row[aria-checked='true'] .track {
+  background: var(--color-selected);
+}
+
+.row[aria-checked='true'] .thumb {
+  background: var(--color-on-selected);
+  transform: translateX(20px);
+}
+
+.row:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: var(--space-1);
+}
+
+.row:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

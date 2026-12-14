@@ -1,0 +1,27 @@
+.slot {
+  flex: none;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: var(--size-pad);
+  padding: var(--space-2) var(--space-2);
+  border: var(--border-selected);
+  border-color: transparent;
+  border-radius: var(--radius-medium);
+  color: var(--color-text-muted);
+}
+
+.selected {
+  border-color: var(--color-selected);
+  color: var(--color-text);
+}
+
+.name {
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+  white-space: nowrap;
+}

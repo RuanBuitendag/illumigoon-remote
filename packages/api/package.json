@@ -1,0 +1,12 @@
+{
+  "name": "@illumigoon/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The tRPC router, the ports and their Node, iPhone and fake adapters.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts",
+    "./browser": "./src/browser/browser-ports.ts"
+  }
+}

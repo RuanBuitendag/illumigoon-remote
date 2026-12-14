@@ -1,0 +1,10 @@
+{
+  "name": "@illumigoon/schemas",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Every Zod schema of the app. The only place a schema is defined.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

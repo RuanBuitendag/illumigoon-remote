@@ -1,0 +1,6 @@
+{
+  // The docs and the project notes. A line of a table or a link may be long.
+  "config": { "default": true, "MD013": false },
+  "globs": ["*.md", "docs/**/*.md"],
+  "ignores": ["node_modules", "ios", "dist", "build"]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  // The secretlint config names its rule set by package, and knip does not read that file.
+  "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend"],
+  "workspaces": {
+    ".": {
+      "entry": ["src/main.tsx", "src/domain/in-page.ts", "scripts/*.{ts,mjs}", "scripts/lint/*.mjs"],
+      "project": ["src/**/*.{ts,tsx}", "electron/**/*.ts", "scripts/**/*.{ts,mjs}"],
+      // Generated from the firmware: it holds the whole catalog, also the parts the app does not use yet.
+      "ignore": ["src/domain/catalog.ts"]
+    },
+    "packages/schemas": { "project": ["src/**/*.ts"] },
+    "packages/api": { "entry": ["tests/**/*.ts"], "project": ["src/**/*.ts", "tests/**/*.ts"] },
+    "packages/engine": { "project": [] }
+  }
+}

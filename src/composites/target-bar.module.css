@@ -1,0 +1,69 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.names {
+  display: flex;
+  flex: 1;
+  gap: var(--space-5);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.name {
+  flex: none;
+  min-height: var(--size-hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-faint);
+  font: inherit;
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  cursor: pointer;
+  transition: color var(--duration-normal) var(--easing-standard);
+}
+
+.name[aria-checked='true'] {
+  color: var(--color-text);
+}
+
+.more {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-hit);
+  height: var(--size-hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.more svg {
+  width: var(--space-6);
+  height: var(--space-6);
+  fill: currentcolor;
+}
+
+.mark {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-attention);
+}
+
+.name:focus-visible,
+.more:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-small);
+}

@@ -1,0 +1,9 @@
+.field {
+  composes: field from './shared.module.css';
+  min-height: var(--size-hit);
+}
+
+.multiline {
+  padding: var(--space-3) var(--space-4);
+  resize: vertical;
+}

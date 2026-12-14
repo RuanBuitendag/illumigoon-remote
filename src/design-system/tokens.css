@@ -1,0 +1,156 @@
+/*
+ * Every visual value in the app is one of these tokens.
+ * Raw ramps first, then roles. Components use roles only.
+ * Direction (LIFE-2088): the chrome is pure black and white; the only colour is the light itself.
+ */
+:root {
+  /* Neutral ramp */
+  --ramp-neutral-0: #000;
+  --ramp-neutral-100: #121212;
+  --ramp-neutral-200: #1e1e1e;
+  --ramp-neutral-300: #2e2e2e;
+  --ramp-neutral-500: #808080;
+  --ramp-neutral-700: #b4b4b4;
+  --ramp-neutral-900: #fff;
+
+  /* Status ramps (no orange or amber, by rule) */
+  --ramp-green-500: #3ddc84;
+  --ramp-red-500: #ff4d5e;
+  --ramp-blue-500: #6f9bff;
+
+  /* Colour roles */
+  --color-background: var(--ramp-neutral-0);
+  --color-overlay: var(--ramp-neutral-100);
+  --color-scrim: rgb(0 0 0 / 70%);
+  --color-track: var(--ramp-neutral-200);
+  --color-line: var(--ramp-neutral-300);
+  --color-text: var(--ramp-neutral-900);
+  --color-text-muted: var(--ramp-neutral-700);
+  --color-text-faint: var(--ramp-neutral-500);
+  --color-selected: var(--ramp-neutral-900);
+  --color-on-selected: var(--ramp-neutral-0);
+  --color-good: var(--ramp-green-500);
+  --color-bad: var(--ramp-red-500);
+  --color-attention: var(--ramp-blue-500);
+  --color-led-off: var(--ramp-neutral-200);
+
+  /* Type: one family, width and weight carry the hierarchy */
+  --font-sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --type-display-size: 52px;
+  --type-display-weight: 780;
+  --type-display-width: 75%;
+  --type-display-tracking: -0.035em;
+  --type-display-line-height: 0.9;
+  --type-headline-size: 38px;
+  --type-title-size: 26px;
+  --type-title-weight: 700;
+  --type-title-width: 82%;
+  --type-body-size: 16px;
+  --type-body-weight: 420;
+  --type-label-size: 15px;
+  --type-label-weight: 560;
+  --type-caption-size: 13px;
+  --type-caption-weight: 460;
+  --type-line-height: 1.3;
+  --type-tight-tracking: -0.02em;
+  --type-headline-line-height: 1.05;
+  --type-symbol-size: 20px;
+
+  /* Spacing: 4 px steps */
+
+  /* The space the notch of a phone takes. Zero in a window. */
+  --inset-top: env(safe-area-inset-top);
+
+  /* The gap between a thumb and the edge of its track. */
+  --space-inset: 3px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Geometry */
+  --radius-small: 6px;
+  --radius-medium: 14px;
+  --radius-large: 28px;
+  --radius-full: 999px;
+  --size-hit: 44px;
+  --size-slider: 48px;
+  --size-pad: 68px;
+  --size-swatch: 30px;
+  --size-ribbon: 72px;
+  --size-strip-lane: 8px;
+  --size-strip-mini: 8px;
+  --size-strip-stage: 22px;
+  --size-strip-key: 14px;
+  --size-line: 2px;
+  --size-scope-width: 44px;
+  --size-scope-height: 18px;
+  --size-ribbon-day: 28px;
+  --size-dock: 64px;
+  --size-row-name: 96px;
+  --size-handle: 36px;
+  --size-sheet-max: 560px;
+  --size-column: 420px;
+  --border-focus: 2px solid var(--color-selected);
+  --border-selected: 2px solid var(--color-selected);
+  --shadow-overlay: 0 -24px 64px rgb(0 0 0 / 80%);
+  --shadow-handle: 0 2px 10px rgb(0 0 0 / 45%);
+  --shadow-now: 0 0 8px var(--color-text);
+  --shadow-chosen: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-selected);
+  --border-handle: 4px solid rgb(255 255 255 / 90%);
+
+  /* Layers: what lies over what */
+  --layer-raised: 2;
+  --layer-dock: 5;
+  --layer-toast: 6;
+  --layer-sheet: 10;
+  --blur-glow: 14px;
+  --opacity-glow: 1;
+
+  /* Motion */
+  --duration-quick: 120ms;
+  --duration-normal: 220ms;
+  --duration-slow: 380ms;
+  --duration-orbit: 9s;
+  --duration-travel: 2.4s;
+  --duration-stagger: 40ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-quick: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The phone app draws under the status bar. Some iOS versions give no inset there, so the space has a floor. */
+:root[data-shell='phone'] {
+  --inset-top: max(var(--space-12), env(safe-area-inset-top));
+}

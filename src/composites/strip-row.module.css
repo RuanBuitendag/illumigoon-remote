@@ -1,0 +1,117 @@
+.row {
+  position: relative;
+  animation: enter var(--duration-slow) var(--easing-standard) backwards;
+  animation-delay: calc(var(--strip-row-order) * var(--duration-stagger));
+  transition: opacity var(--duration-normal) var(--easing-standard);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-1) 0 var(--space-2);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.withPower {
+  min-height: var(--space-8);
+  padding-right: var(--size-hit);
+}
+
+.name {
+  flex: none;
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  transition: color var(--duration-normal) var(--easing-standard);
+}
+
+.withPower .name {
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+  font-stretch: var(--type-title-width);
+  letter-spacing: var(--type-tight-tracking);
+}
+
+.detail {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  height: var(--size-strip-stage);
+  color: var(--color-bad);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+}
+
+.part {
+  color: var(--color-text-faint);
+}
+
+.partOn {
+  color: var(--color-text);
+}
+
+/* A row that is not the chosen one steps back: its name goes faint, its strip stays readable. */
+.other .name,
+.other .detail {
+  color: var(--color-text-faint);
+}
+
+.other canvas {
+  opacity: 0.55;
+}
+
+.power {
+  position: absolute;
+  top: calc(var(--space-1) * -1);
+  right: calc(var(--space-2) * -1);
+}
+
+.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-hit);
+  padding: 0;
+}
+
+.inline .head {
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: var(--size-row-name);
+}
+
+.inline > :not(.head) {
+  flex: 1;
+  min-width: 0;
+}

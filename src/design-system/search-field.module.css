@@ -1,0 +1,4 @@
+.field {
+  composes: field from './shared.module.css';
+  height: var(--size-hit);
+}

@@ -1,0 +1,6 @@
+[
+  { "name": "The page the laptop loads first (JavaScript)", "path": "dist/assets/index-*.js", "limit": "130 kB", "gzip": true },
+  { "name": "All JavaScript of the phone build", "path": "dist/assets/*.js", "limit": "240 kB", "gzip": true },
+  { "name": "The styles", "path": "dist/assets/*.css", "limit": "12 kB", "gzip": true },
+  { "name": "The look engine", "path": "dist/assets/*.wasm", "limit": "100 kB", "gzip": true }
+]

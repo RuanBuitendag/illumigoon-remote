@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
+  "rules": {
+    "complexity": ["error", { "max": 10 }],
+    "max-lines": ["error", { "max": 600, "skipBlankLines": false, "skipComments": false }],
+    "max-lines-per-function": ["error", { "max": 150 }],
+    "max-depth": ["error", { "max": 4 }],
+    "max-params": ["error", { "max": 4 }],
+    "max-nested-callbacks": ["error", { "max": 4 }],
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": "off",
+    // The design system draws its own controls. A native fieldset, meter or radio input cannot take
+    // the tokens, and an element with a role and a label says the same to a screen reader.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "unicorn/no-thenable": "off",
+    "no-underscore-dangle": "off",
+    "no-unused-vars": ["error", { "ignoreRestSiblings": true }]
+  },
+  // catalog.ts is data: a script generates it from the catalog of the firmware.
+  "overrides": [{ "files": ["src/domain/catalog.ts"], "rules": { "max-lines": "off" } }],
+  "ignorePatterns": ["dist", "build", "ios", "storybook-static", "packages/engine", "packages/api/src/shipped", "**/*.module.d.css.ts"]
+}
