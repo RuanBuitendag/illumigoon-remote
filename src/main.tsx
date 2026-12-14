@@ -10,6 +10,9 @@ if (root) {
   // The phone draws under the notch, so the styles must know the shell.
   if (isPhone()) document.documentElement.dataset['shell'] = 'phone';
   startAppUpdate();
+  // Say that this version started before the lights and the cloud store start. A slow or failed start
+  // of those must not make the phone go back to the old version: this one can still update itself.
+  void confirmStart().catch(() => undefined);
   const backend = await startBackend();
   createRoot(root).render(
     <StrictMode>
@@ -18,5 +21,4 @@ if (root) {
       </ApiProvider>
     </StrictMode>,
   );
-  void confirmStart().catch(() => undefined);
 }

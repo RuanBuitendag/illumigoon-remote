@@ -61,9 +61,9 @@ async function fetchUpdate() {
   const plugin = await updater();
   const { bundles } = await plugin.list();
   const known = bundles.find((bundle) => bundle.version === version);
-  // The plugin went back from this build after it failed to start, so wait for a newer one.
-  if (known?.status === 'error') return;
-  const bundle = known ?? (await plugin.download({ url: `https://github.com/${REPOSITORY}/releases/download/${version}/update.zip`, version, checksum: checksum.trim() }));
+  // The plugin went back from this build after it failed to start. Download it again: the fault may be gone.
+  if (known?.status === 'error') await plugin.delete({ id: known.id });
+  const bundle = (known?.status === 'error' ? undefined : known) ?? (await plugin.download({ url: `https://github.com/${REPOSITORY}/releases/download/${version}/update.zip`, version, checksum: checksum.trim() }));
   await plugin.next({ id: bundle.id });
   put({ ready: { version, id: bundle.id }, problem: null });
 }
