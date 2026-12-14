@@ -4,7 +4,7 @@
  */
 import type { Animation, LightChange, Parameter, PlacesInput, ScheduleEntry } from '@illumigoon/schemas';
 import type { Fleet } from './fleet';
-import { holdChange, idOf, type LightRecord } from './light-record';
+import { holdChange, holdValues, idOf, type LightRecord } from './light-record';
 import { lockKey, lockProof } from './lock-keys';
 
 export class LightError extends Error {
@@ -87,7 +87,9 @@ export function setValues(fleet: Fleet, identity: string, ids: readonly string[]
       link.sendSampled(`value-${key}`, 'light_apply_params', { params: { [key]: value } });
     }
     record.ownWriteAt = Date.now();
-    if (record.animation) record.animation = animationWithValues(record.animation, values);
+    if (!record.animation) continue;
+    record.animation = animationWithValues(record.animation, values);
+    holdValues(record, record.animation, Object.keys(values));
   }
   fleet.changed();
 }

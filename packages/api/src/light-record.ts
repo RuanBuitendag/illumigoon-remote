@@ -5,6 +5,7 @@ import {
   lightStateSchema,
   manifestsResponseSchema,
   scheduleResponseSchema,
+  surfaceSchema,
   transitionsResponseSchema,
   type Animation,
   type DeviceInfo,
@@ -44,19 +45,44 @@ export type LightRecord = {
 const HOLD_MS = 5000;
 
 type Held<Value> = { readonly value: Value; readonly until: number };
-type HeldChanges = { isOn?: Held<boolean> | undefined; brightness?: Held<number> | undefined; animation?: Held<Animation> | undefined };
+/** A held look, with the keys of the controls the app moved in it. */
+type HeldLook = Held<Animation> & { readonly keys: readonly string[] };
+type HeldChanges = { isOn?: Held<boolean> | undefined; brightness?: Held<number> | undefined; animation?: HeldLook | undefined };
 type HeldState = { readonly is_on?: boolean | undefined; readonly brightness?: number | undefined; readonly animation?: Animation | undefined };
 
 const hold = <Value,>(value: Value): Held<Value> => ({ value, until: Date.now() + HOLD_MS });
 const isSameLevel = (a: number, b: number) => Math.abs(a - b) < 0.005;
 const isSameLook = (a: Animation, b: Animation) => a.type === b.type && a.params['name'] === b.params['name'];
 
+/** The position of one control: in the `surface` of a patch, in the params of a built-in look. */
+function controlValue({ type, params }: Animation, key: string): unknown {
+  const values = new Map(Object.entries(params));
+  const surface = surfaceSchema.safeParse(values.get('surface'));
+  if (type !== 'patch' || !surface.success) return values.get(key);
+  return surface.data.find((parameter) => parameter.key === key)?.default;
+}
+
+function isSameValue(a: unknown, b: unknown): boolean {
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 0.001 * Math.max(1, Math.abs(a));
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** The light plays the held look, with the controls the app moved where the app put them. */
+const isTakenLook = (held: HeldLook, reported: Animation) =>
+  isSameLook(held.value, reported) && held.keys.every((key) => isSameValue(controlValue(held.value, key), controlValue(reported, key)));
+
 /** Remembers a change this app sent, so a report the light sent before it took the change does not undo it. */
 export function holdChange(record: LightRecord, { is_on: isOn, brightness, animation }: HeldState) {
   const { held } = record;
   if (isOn !== undefined) held.isOn = hold(isOn);
   if (brightness !== undefined) held.brightness = hold(brightness);
-  if (animation !== undefined) held.animation = hold(animation);
+  if (animation !== undefined) held.animation = { ...hold(animation), keys: [] };
+}
+
+/** Remembers the new positions of some controls of the look the light plays. */
+export function holdValues(record: LightRecord, animation: Animation, keys: readonly string[]) {
+  const before = record.held.animation?.keys ?? [];
+  record.held.animation = { ...hold(animation), keys: [...new Set([...before, ...keys])] };
 }
 
 /** The light refused the look, so what it reports is the truth again. */
@@ -220,7 +246,7 @@ function adoptState(record: LightRecord, payload: unknown) {
   if (!state.success) return;
   const reported = state.data.animation ?? null;
   const look = record.held.animation;
-  const isTaken = look === undefined || (reported !== null && isSameLook(look.value, reported));
+  const isTaken = look === undefined || (reported !== null && isTakenLook(look, reported));
   if (!isTaken && Date.now() <= look.until) return;
   if (!isTaken) record.isMissed = true;
   record.held.animation = undefined;

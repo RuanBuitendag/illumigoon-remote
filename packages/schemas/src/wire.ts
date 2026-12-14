@@ -26,6 +26,8 @@ export const parameterSchema = z.looseObject({
   target: z.string().optional(),
 });
 export type Parameter = z.infer<typeof parameterSchema>;
+/** The controls of a patch, as the `surface` of its params. */
+export const surfaceSchema = z.array(parameterSchema);
 
 export const manifestSchema = z.looseObject({
   id: z.string(),
