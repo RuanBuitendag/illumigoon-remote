@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fireEvent, fn } from 'storybook/test';
+import { hexToHsv, hsvToHex } from '../../../domain';
 import { Colours } from './colours';
 import { STORY_COLOURS, STORY_PALETTES } from './story-support';
 
@@ -28,6 +29,18 @@ export const Single: Story = { args: { step: 'single' } };
 
 /** A control that holds one colour, not a palette. */
 export const OneColour: Story = { args: { step: 'single', isSingle: true, colours: ['#ff2d95'] } };
+
+/** Brightness 0 gives black, and the hue is still there when the brightness comes back. */
+export const BrightnessMakesItDark: Story = {
+  args: { step: 'single', isSingle: true, colours: ['#ff2d95'] },
+  play: async ({ args, canvas }) => {
+    const brightness = canvas.getByRole('slider', { name: 'Brightness' });
+    await fireEvent.change(brightness, { target: { value: '0' } });
+    await expect(args.onChange).toHaveBeenLastCalledWith(['#000000']);
+    await fireEvent.change(brightness, { target: { value: '30' } });
+    await expect(args.onChange).toHaveBeenLastCalledWith([hsvToHex({ ...hexToHsv('#ff2d95'), bright: 30 })]);
+  },
+};
 
 /** A tap on a palette gives its colours. */
 export const TapPicksAPalette: Story = {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PaletteChip } from '../../../composites';
 import { Button, GradientRibbon, Slider, Stack, Text } from '../../../design-system';
-import { hexToHsv, hsvToHex, type Palette } from '../../../domain';
+import { hexToHsv, hsvToHex, type Hsv, type Palette } from '../../../domain';
 import styles from '../home.module.css';
 
 const HUES = ['#ff3b3b', '#ffe23b', '#3bff6a', '#3bf0ff', '#3b5bff', '#d23bff', '#ff3b3b'];
@@ -22,19 +22,30 @@ type Props = {
 type StopsProps = Pick<Props, 'colours' | 'onChange'> & { readonly stop: number };
 
 function StopSliders({ colours, stop, onChange }: StopsProps) {
-  const current = hexToHsv(colours[stop] ?? '#ffffff');
-  const setStopColour = (hex: string) => {
-    onChange(colours.map((colour, at) => (at === stop ? hex : colour)));
+  const hex = colours[stop] ?? '#ffffff';
+  // Black and white hold no hue, so the sliders keep their own copy. Brightness 0 then keeps the hue it had.
+  const [held, setHeld] = useState(() => hexToHsv(hex));
+  const current = hsvToHex(held) === hex ? held : hexToHsv(hex);
+  const set = (next: Hsv) => {
+    setHeld(next);
+    onChange(colours.map((colour, at) => (at === stop ? hsvToHex(next) : colour)));
   };
   return (
     <Stack gap={3}>
-      <Slider label="Hue" value={current.hue} max={360} mode="pick" colours={HUES} hideValue onChange={(hue) => setStopColour(hsvToHex({ ...current, hue }))} />
+      <Slider label="Hue" value={current.hue} max={360} mode="pick" colours={HUES} hideValue onChange={(hue) => set({ ...current, hue })} />
       <Slider
         label="Colour"
         value={current.vivid}
         unit="%"
-        colours={['#ffffff', hsvToHex({ hue: current.hue, vivid: 100 })]}
-        onChange={(vivid) => setStopColour(hsvToHex({ ...current, vivid }))}
+        colours={[hsvToHex({ ...current, vivid: 0 }), hsvToHex({ ...current, vivid: 100 })]}
+        onChange={(vivid) => set({ ...current, vivid })}
+      />
+      <Slider
+        label="Brightness"
+        value={current.bright}
+        unit="%"
+        colours={['#000000', hsvToHex({ ...current, bright: 100 })]}
+        onChange={(bright) => set({ ...current, bright })}
       />
     </Stack>
   );
@@ -80,7 +91,7 @@ function SingleColours(props: Props) {
       {isSingle ? null : (
         <GradientRibbon colours={colours} selected={stop} onSelect={(index) => setPicked(index === stop ? null : index)} label="The colours now. Tap one to change it" />
       )}
-      {stop === null ? null : <StopSliders colours={colours} stop={stop} onChange={onChange} />}
+      {stop === null ? null : <StopSliders key={stop} colours={colours} stop={stop} onChange={onChange} />}
       <StopActions {...props} isSingle={isSingle} stop={stop} onRemoved={() => setPicked(null)} />
     </Stack>
   );

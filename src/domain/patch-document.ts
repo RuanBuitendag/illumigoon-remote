@@ -5,7 +5,7 @@
  */
 import type { Animation, FragmentDocument, Layer, MatrixRow, Modulator, Parameter, PatchDocument, WarpNode } from '@illumigoon/schemas';
 import { EMITTER_NODES, MODULATOR_NODES, WARP_NODES, type CatalogParameter } from './catalog';
-import { channelsOf, hexOf } from './colour';
+import { channelsOf, hexOf, shownColour } from './colour';
 import { findNode, newId, type EditControl, type EditLayer, type EditLink, type EditMover, type EditPart, type EditPatch, type EditWarp, type NodeSettings } from './patch-edit';
 
 const WHITE = '#ffffff';
@@ -20,8 +20,18 @@ function readWarp(raw: WarpNode): EditWarp {
   return { id: newId('warp'), kind: raw.type, settings: numbers(raw.params), bypass: raw.bypass ?? false, raw };
 }
 
+/** The entries as the light shows them, with the palette's multipliers baked in. */
+function shownEntries(palette: NonNullable<Layer['colour']>['palette']): string[] {
+  const saturation = number(palette?.params?.['saturation'], 1);
+  const value = number(palette?.params?.['value'], 1);
+  return (palette?.entries ?? []).flatMap((entry) => {
+    const hex = hexOf(entry);
+    return hex === null ? [] : [shownColour(hex, saturation, value)];
+  });
+}
+
 function readColour(colour: Layer['colour']) {
-  const colours = (colour?.palette?.entries ?? []).flatMap((entry) => hexOf(entry) ?? []);
+  const colours = shownEntries(colour?.palette);
   const settings = colour?.params;
   return {
     colours: colours.length > 0 ? colours : [WHITE],
@@ -122,7 +132,8 @@ function writeLayer(layer: EditLayer, order: number): Layer {
     colour: {
       ...raw.colour,
       params: { ...raw.colour?.params, paletteOffset: layer.paletteOffset, paletteSpan: layer.paletteSpan },
-      palette: { ...raw.colour?.palette, entries: layer.colours.map((colour) => colour.replace('#', '')) },
+      // The entries already hold what the light shows, so the multipliers go to 1. Left at 2, they would lift a dark colour again.
+      palette: { ...raw.colour?.palette, params: { ...raw.colour?.palette?.params, saturation: 1, value: 1 }, entries: layer.colours.map((colour) => colour.replace('#', '')) },
     },
     warps: layer.warps.map((warp) => writeWarp(warp)),
     blend: layer.blend,

@@ -74,6 +74,10 @@ Each has its reason as a comment in the config file.
 
 ## Real lights
 
+- Every change goes through three steps in this order, and no step is skipped (Ruan, 14 December 2026: "it always goes test locally first with a mock light, then test with an actual real light then only can you push updates"):
+  1. Test locally with fake lights (`npm run dev` or `npm run dev:laptop-fake`).
+  2. Test on the real test light (the rules below apply).
+  3. Only then publish a web update or push.
 - A test never reaches a real light. `scripts/read-house.ts` reads the real house and sends no write.
 - Write to a real light only after Ruan says yes, and only to the test light with MAC `2805A5707FE4`. Go by MAC, never by name. Save its state first and put it back after.
 - Read the state of the lights one after the other. Reads in parallel restarted two lights on 13 December 2026.

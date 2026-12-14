@@ -59,3 +59,21 @@ describe('a new look', () => {
     expect(patchBytes(blankPatch('First try', ['#ff2d95', '#3b5bff']))).toBeLessThan(LIMITS.saveBytes);
   });
 });
+
+describe('a dark colour', () => {
+  it('goes to the light as set, with palette multipliers that do not lift it', () => {
+    const patch = blankPatch('Dark', ['#300804', '#000000']);
+    const layer = written(patch).layers['0'];
+    expect(layer?.colour?.palette?.entries).toEqual(['300804', '000000']);
+    expect(layer?.colour?.palette?.params).toMatchObject({ saturation: 1, value: 1 });
+    expect(patchOfDocument(written(patch)).layers[0]?.colours).toEqual(['#300804', '#000000']);
+  });
+
+  it('reads a look saved with value 2 as the colour the light shows', () => {
+    const patch = blankPatch('Old', ['#400000']);
+    const document = written(patch);
+    const layer = document.layers['0'];
+    const old = { ...document, layers: { '0': { ...layer, colour: { ...layer?.colour, palette: { entries: ['400000'], params: { saturation: 2, value: 2 } } } } } };
+    expect(patchOfDocument(patchDocumentSchema.parse(old)).layers[0]?.colours).toEqual(['#800000']);
+  });
+});
