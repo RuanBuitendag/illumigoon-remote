@@ -76,10 +76,10 @@ Each has its reason as a comment in the config file.
 
 - Every change goes through three steps in this order, and no step is skipped (Ruan, 14 December 2026: "it always goes test locally first with a mock light, then test with an actual real light then only can you push updates"):
   1. Test locally with fake lights (`npm run dev` or `npm run dev:laptop-fake`).
-  2. Test on the real test light (the rules below apply).
+  2. Test on the real Lounge lights (the rules below apply).
   3. Only then publish a web update or push.
 - A test never reaches a real light. `scripts/read-house.ts` reads the real house and sends no write.
-- Write to a real light only after Ruan says yes, and only to the test light with MAC `2805A5707FE4`. Go by MAC, never by name. Save its state first and put it back after.
+- The real-light test uses the four lights of the Lounge (Ruan, 14 December 2026: "Always test with the lounge lights"). Go by MAC, never by name: `20E7C8BB1B90` Rear Right, `2805A56E6C44` Front Right, `2805A5700224` Front Left, `2805A56E9338` Rear Left. That message is his standing yes for test writes to these four. Save their state first and put it back after. Write to no other light.
 - Read the state of the lights one after the other. Reads in parallel restarted two lights on 13 December 2026.
 - The phone app gets this folder's build as a web update. Ruan asked for it on 13 December 2026: "publish the app lemme use it on my phone". Build with `VITE_APP_VERSION=web-N`, zip `dist` with Python `zipfile`, and publish `update.zip` and `latest.json` as release `web-N` of `RuanBuitendag/illumigoon-remote`, with the bare sha256 of the zip as notes. A failed release gets a new number. Nothing else is published from here: no TestFlight, no laptop installer.
 
