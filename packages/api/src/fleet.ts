@@ -4,7 +4,7 @@
  */
 import { fieldOf, listOf, type House, type HouseEvent, type Light, type NewLight } from '@illumigoon/schemas';
 import { LightLink } from './light-link';
-import { adopt, adoptManifests, dropHeldLook, idOf, newRecord, stateMarkOf, toLight, type LightRecord } from './light-record';
+import { adopt, adoptManifests, dropHeldLook, idOf, newRecord, stateMarkOf, takeMissed, toLight, type LightRecord } from './light-record';
 import type { FoundLight, Ports } from './ports';
 
 const EMIT_MS = 40;
@@ -29,6 +29,8 @@ function posixZone(offsetMinutes: number) {
   const posix = `${ahead >= 0 ? '-' : ''}${hours}${past}`;
   return `<${sign}${clock}>${posix}`;
 }
+
+const nameOf = (record: LightRecord) => record.heartbeat?.device_name ?? record.foundName;
 
 export class Fleet {
   private readonly entries = new Map<string, Entry>();
@@ -185,11 +187,12 @@ export class Fleet {
     }
     if (type === 'light_refused') {
       dropHeldLook(record);
-      this.emit({ kind: 'refused', lightId: idOf(record), name: record.heartbeat?.device_name ?? record.foundName });
+      this.emit({ kind: 'refused', lightId: idOf(record), name: nameOf(record) });
       link.ask('light_state_req', 'light_state_res');
       return;
     }
     if (!adopt(record, type, payload)) return;
+    if (takeMissed(record)) this.emit({ kind: 'missed', lightId: idOf(record), name: nameOf(record) });
     if (type === 'device_info_res') this.readAll(record, link);
     if (type === 'heartbeat_ws') this.followHeartbeat(record, link);
     if (type === 'device_config_res') this.loadVersions(record.updateServer);

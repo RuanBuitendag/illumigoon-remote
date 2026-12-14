@@ -64,7 +64,8 @@ export function useHouse(): LiveHouse {
   useSubscription(
     trpc.house.watch.subscriptionOptions(undefined, {
       onData: (event) => {
-        if (event.kind !== 'house') showNotice(`${event.name} cannot play this look`);
+        if (event.kind === 'refused') showNotice(`${event.name} cannot play this look`);
+        else if (event.kind === 'missed') showNotice(`${event.name} did not take the change`);
         else if (queryClient.isMutating({ mutationKey: lightsKey }) > 0) skipped.set();
         else queryClient.setQueryData(houseKey, event.house);
       },

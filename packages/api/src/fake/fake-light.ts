@@ -101,6 +101,8 @@ export class FakeLight {
   isPowered = true;
   /** How long a write takes to land, as on a busy mesh. The heartbeats go on with the old state. */
   writeDelayMs = 0;
+  /** A light that loses each write, as when a message is lost on the mesh. Reads still work. */
+  dropsWrites = false;
   /** Every message the light got, for a test to read. */
   readonly received: Outbound[] = [];
   /** The new lights this light hears, which it announces on its own socket. */
@@ -218,6 +220,7 @@ export class FakeLight {
       handler(message, reply);
       if (!isReadType(message.type)) this.beat();
     };
+    if (this.dropsWrites && !isReadType(message.type)) return;
     if (isReadType(message.type) || this.writeDelayMs === 0) land();
     else setTimeout(land, this.writeDelayMs);
   }

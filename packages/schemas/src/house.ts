@@ -134,10 +134,11 @@ export const settingsSchema = z.object({
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
-/** What the stream sends: the house on each change, and a notice when a light refuses a look. */
+/** What the stream sends: the house on each change, a notice when a light refuses a look, and one when a light did not take a change in time. */
 export const houseEventSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('house'), house: houseSchema }),
   z.object({ kind: z.literal('refused'), lightId: z.string(), name: z.string() }),
+  z.object({ kind: z.literal('missed'), lightId: z.string(), name: z.string() }),
 ]);
 export type HouseEvent = z.infer<typeof houseEventSchema>;
 

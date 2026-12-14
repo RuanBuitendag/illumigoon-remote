@@ -46,8 +46,8 @@ export async function startHarness(transport: Transport, options: Partial<FakeWo
 }
 
 /** Waits until the check passes, for at most two seconds. */
-export async function until(check: () => boolean | Promise<boolean>, what: string) {
-  const deadline = Date.now() + 2000;
+export async function until(check: () => boolean | Promise<boolean>, what: string, waitMs = 2000) {
+  const deadline = Date.now() + waitMs;
   while (Date.now() < deadline) {
     if (await check()) return;
     await new Promise((resolve) => setTimeout(resolve, 10));

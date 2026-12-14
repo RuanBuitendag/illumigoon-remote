@@ -106,6 +106,22 @@ describe('the writes to one light', () => {
     expect(after.filter((state) => state.isOn || !near(state.brightness, 0.2) || state.look !== look.params['name'])).toEqual([]);
   });
 
+  it('show the state of the light again, and say so, when the light does not take a change', async () => {
+    harness = await startHarness('in the page');
+    await ready(harness);
+    fakeLight(harness, SHELF).dropsWrites = true;
+    const events: HouseEvent[] = [];
+    const subscription = harness.client.house.watch.subscribe(undefined, { onData: (event) => events.push(event) });
+    await until(() => events.length > 0, 'the stream is open');
+    await harness.client.lights.change.mutate({ changes: [{ id: SHELF, state: { is_on: false } }] });
+    const isShownOn = () => events.findLast((event) => event.kind === 'house')?.house.lights.find(({ id }) => id === SHELF)?.isOn;
+    await until(() => isShownOn() === false, 'the app shows the change at once');
+    await until(() => events.some((event) => event.kind === 'missed' && event.lightId === SHELF), 'the app hears that the light did not take it', 8000);
+    await until(() => isShownOn() === true, 'the app shows the state of the light again');
+    subscription.unsubscribe();
+    expect(fakeLight(harness, SHELF).isOn).toBe(true);
+  }, 10_000);
+
   it('play the longest look of the app', async () => {
     harness = await startHarness('in the page');
     await ready(harness);

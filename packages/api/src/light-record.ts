@@ -36,6 +36,8 @@ export type LightRecord = {
   ownWriteAt: number;
   /** The changes of this app that the light has not reported yet. */
   held: HeldChanges;
+  /** A held change ran out before the light reported it: the light did not take it. */
+  isMissed: boolean;
 };
 
 /** How long a change of this app wins over what the light reports, while the light is slow to take it. */
@@ -62,10 +64,19 @@ export function dropHeldLook(record: LightRecord) {
   record.held.animation = undefined;
 }
 
+/** True once, after a held change ran out: the app then tells that the light did not take it. */
+export function takeMissed(record: LightRecord): boolean {
+  const { isMissed } = record;
+  record.isMissed = false;
+  return isMissed;
+}
+
 /** The held value while the light reports another one, until the light agrees or the hold ends. */
-function settle<Value>(held: Held<Value> | undefined, reported: Value, isSame: (a: Value, b: Value) => boolean) {
-  const isOver = !held || Date.now() > held.until || isSame(held.value, reported);
-  return isOver ? { value: reported, held: undefined } : { value: held.value, held };
+function settle<Value>(record: LightRecord, held: Held<Value> | undefined, reported: Value, isSame: (a: Value, b: Value) => boolean) {
+  if (!held || isSame(held.value, reported)) return { value: reported, held: undefined };
+  if (Date.now() <= held.until) return { value: held.value, held };
+  record.isMissed = true;
+  return { value: reported, held: undefined };
 }
 
 export function newRecord(address: string, foundName = '', foundId = ''): LightRecord {
@@ -86,6 +97,7 @@ export function newRecord(address: string, foundName = '', foundId = ''): LightR
     scheduleMark: undefined,
     ownWriteAt: 0,
     held: {},
+    isMissed: false,
   };
 }
 
@@ -208,8 +220,9 @@ function adoptState(record: LightRecord, payload: unknown) {
   if (!state.success) return;
   const reported = state.data.animation ?? null;
   const look = record.held.animation;
-  const isHeld = look !== undefined && Date.now() <= look.until;
-  if (isHeld && !(reported && isSameLook(look.value, reported))) return;
+  const isTaken = look === undefined || (reported !== null && isSameLook(look.value, reported));
+  if (!isTaken && Date.now() <= look.until) return;
+  if (!isTaken) record.isMissed = true;
   record.held.animation = undefined;
   record.animation = reported;
 }
@@ -218,8 +231,8 @@ function adoptHeartbeat(record: LightRecord, payload: unknown) {
   const heartbeat = heartbeatSchema.safeParse(payload);
   if (!heartbeat.success) return;
   const { held } = record;
-  const isOn = settle(held.isOn, heartbeat.data.is_on, (a, b) => a === b);
-  const brightness = settle(held.brightness, heartbeat.data.brightness, isSameLevel);
+  const isOn = settle(record, held.isOn, heartbeat.data.is_on, (a, b) => a === b);
+  const brightness = settle(record, held.brightness, heartbeat.data.brightness, isSameLevel);
   held.isOn = isOn.held;
   held.brightness = brightness.held;
   record.heartbeat = { ...heartbeat.data, is_on: isOn.value, brightness: brightness.value };
