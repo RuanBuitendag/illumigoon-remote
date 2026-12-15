@@ -3,4 +3,5 @@ dist/
 build/
 Payload/
 *.ipa
-.claude/
+.claude/*
+!.claude/settings.json

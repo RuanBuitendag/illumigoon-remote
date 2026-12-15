@@ -1,0 +1,60 @@
+id: no-comments-typescript
+language: TypeScript
+severity: error
+message: Comments are not allowed. Make the code say it, then delete the comment.
+note: |
+  Rename the variable or function, extract a function with a clear name, or add a type or a test.
+  Put the reason for a change in the commit message or the Linear issue.
+  Lint suppressions are comments too: fix the code, or add the case to the ratchet baseline on a rules/ branch.
+rule:
+  kind: comment
+  not:
+    regex: '^/// <reference '
+---
+id: no-comments-tsx
+language: Tsx
+severity: error
+message: Comments are not allowed. Make the code say it, then delete the comment.
+note: |
+  Rename the variable or function, extract a function with a clear name, or add a type or a test.
+  Put the reason for a change in the commit message or the Linear issue.
+  Lint suppressions are comments too: fix the code, or add the case to the ratchet baseline on a rules/ branch.
+rule:
+  kind: comment
+  not:
+    regex: '^/// <reference '
+---
+id: no-comments-javascript
+language: JavaScript
+severity: error
+message: Comments are not allowed. Make the code say it, then delete the comment.
+note: |
+  Rename the variable or function, extract a function with a clear name, or add a type or a test.
+  Put the reason for a change in the commit message or the Linear issue.
+  Lint suppressions are comments too: fix the code, or add the case to the ratchet baseline on a rules/ branch.
+rule:
+  kind: comment
+---
+id: no-comments-python
+language: Python
+severity: error
+message: Comments are not allowed. Make the code say it, then delete the comment.
+note: |
+  Rename the variable or function, extract a function with a clear name, or add a type or a test.
+  Put the reason for a change in the commit message or the Linear issue.
+  `# noqa` and `# type: ignore` are comments too: fix the code, or add the case to the ratchet baseline on a rules/ branch.
+rule:
+  kind: comment
+  not:
+    regex: '^#!|^# -\*- coding'
+---
+id: no-comments-cpp
+language: Cpp
+severity: error
+message: Comments are not allowed. Make the code say it, then delete the comment.
+note: |
+  Rename the variable or function, extract a function with a clear name, or add a type or a test.
+  Put the reason for a change in the commit message or the Linear issue.
+  `NOLINT` is a comment too: fix the code, or add the case to the ratchet baseline on a rules/ branch.
+rule:
+  kind: comment
