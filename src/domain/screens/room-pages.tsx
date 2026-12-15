@@ -48,7 +48,6 @@ function nextMorning() {
 const LOCK_ENDS = {
   hour: () => Date.now() + HOUR_MS,
   morning: nextMorning,
-  // A light needs an end time, so "until I unlock it" is a long one.
   unlock: () => Date.now() + WEEK_MS,
 };
 
@@ -163,7 +162,6 @@ export function TakeBackPage({ room }: { room: Room }) {
     if (isTaken) closePage();
   }, [isTaken]);
 
-  // A light gives no refusal, so a lock that still holds after a short wait means a wrong password.
   const takeBack = () => {
     setTried(true);
     setFailed(false);

@@ -1,6 +1,3 @@
-// docs/DEVICE_LOCK.md section 5 in the firmware repo. The password never goes on the wire: a light
-// stores SHA-256(password + device id), and a reclaim proves knowledge of it with an HMAC of the
-// nonce from the heartbeat. This is a courtesy between housemates, not security.
 
 const toHex = (bytes: ArrayBuffer) =>
   [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');

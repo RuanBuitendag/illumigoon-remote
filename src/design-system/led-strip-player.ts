@@ -1,9 +1,7 @@
-// A strip always has this many lights.
 export const LED_COUNT = 90;
 
 export type StripRecording = { frames: Uint8Array; frameCount: number };
 
-// Draws recordings as lit tape. One loop serves every canvas, and a strip out of view costs nothing.
 
 export type StripShape = {
   padding: number;
@@ -50,8 +48,6 @@ const GLOW_MARGIN = 10;
 const GLOW_WIDTH = LED_COUNT + GLOW_MARGIN * 2;
 const GLOW_HEIGHT = 28;
 
-// Each strip has its own layer. A browser can delay a draw, so a layer that one frame rewrites for
-// many strips can reach the screen with the glow of another strip.
 function newGlowLayer(): GlowLayer {
   const canvas = document.createElement('canvas');
   canvas.width = GLOW_WIDTH;

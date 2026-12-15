@@ -13,7 +13,6 @@ type FaderProps = {
   onChange: (value: number) => void;
 };
 
-// While a thumb is down it follows the finger, and outside values wait until it lets go.
 export function Fader({ label, value, min, max, step, disabled, isLit = true, gradient, onChange }: FaderProps) {
   const [draft, setDraft] = useState<number | null>(null);
   return (

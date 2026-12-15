@@ -1,5 +1,3 @@
-// `npm run lint`: every check, one after the other. Each runs even when an earlier one fails, so
-// one run shows all the problems. Exits 1 when any check fails.
 
 import { spawnSync } from 'node:child_process';
 

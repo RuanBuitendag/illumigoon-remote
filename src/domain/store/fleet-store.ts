@@ -21,10 +21,8 @@ import type {
   Transition,
 } from '../light-network/protocol';
 
-// After a write, the next heartbeat can still carry the old value. It must not undo the switch.
 const LOCAL_WRITE_HOLD_MS = 1200;
 
-// A light renews nothing by itself, so a flash has to be asked for again before it runs out.
 export const FLASH_MS = 10000;
 
 export type Light = {
@@ -58,7 +56,6 @@ export type Light = {
 
 export type SoftwareUpdate = { fromVersion: string; startedAt: number };
 
-// A light does not report the name of a look, so the name stays here while the shape still fits.
 export type AppliedLook = { name: string; shape: string };
 
 type LightUpdate = Partial<Light>;
@@ -181,7 +178,6 @@ function onLightFound(serviceName: string, address: string) {
   if (!connections.has(address)) connectLight(address);
 }
 
-// The light stays on the screen as one that does not answer, and its socket keeps trying.
 function onLightLost(serviceName: string) {
   const address = addressesByServiceName.get(serviceName);
   addressesByServiceName.delete(serviceName);
@@ -199,7 +195,6 @@ export function searchAgain() {
 export function startFleet() {
   startDiscovery({ onFound: onLightFound, onLost: onLightLost });
   searchAgain();
-  // iOS drops sockets while the app is in the background.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     for (const connection of connections.values()) connection.reconnect();
@@ -222,7 +217,6 @@ export function setBrightness(lights: Light[], brightness: number) {
   }
 }
 
-// A patch keeps each control's position in the `default` of its surface, a flat look in its params.
 export function withParameter({ type, params }: AnimationState, key: string, value: ParameterValue): AnimationState {
   if (type !== 'patch') return { type, params: { ...params, [key]: value } };
   const surface = (params.surface as Parameter[] | undefined) ?? [];
@@ -254,7 +248,6 @@ export function applyLook(lights: Light[], lookName: string, animation: Animatio
 
 export type LightState = { isOn: boolean; brightness?: number; lookName?: string; animation?: AnimationState | null };
 
-// One message, so a light never shows half of a scene.
 export function applyState(lights: Light[], { isOn, brightness, lookName, animation }: LightState) {
   const state = { is_on: isOn, brightness, ...(animation && { animation: withPositions(animation) }) };
   for (const light of lights) {
@@ -293,7 +286,6 @@ export function setAutoUpdate(lights: Light[], isOn: boolean) {
   }
 }
 
-// `ota_check` restarts the light first, and it installs what the update server has for its channel.
 export function updateSoftware(lights: Light[]) {
   for (const { address, softwareVersion } of lights) {
     connections.get(address)?.send('ota_check');
@@ -317,7 +309,6 @@ export function removeSchedule(lights: Light[], id: string) {
   }
 }
 
-// A light reports `owner` and sets it again by itself, and it reads no `enabled` as true.
 export function setScheduleEnabled(lights: Light[], id: string, isOn: boolean) {
   for (const light of lights) {
     const held = light.schedule.find((entry) => entry.id === id);
@@ -329,7 +320,6 @@ export function setScheduleEnabled(lights: Light[], id: string, isOn: boolean) {
 
 const FLASH_COLOUR: Colour = { r: 255, g: 255, b: 255 };
 
-// Sent to the light that reported the new one, which passes it on.
 export function flashNewLight({ mac, relayAddress }: NewLight, isOn: boolean) {
   const flash = { enable: isOn, color: FLASH_COLOUR, effect: 'breathe', ttl_ms: FLASH_MS };
   connections.get(relayAddress)?.send('light_identify', flash, mac);

@@ -1,18 +1,3 @@
-// The layers of the app. Run with `npm run lint:layers`. Imports only point down.
-//
-//   src/main.tsx        the entry file, and the only file outside a layer    may use the domain door
-//   src/domain          lights, looks, stores, and the screens that wire them to composites
-//                       may use composites, design-system
-//   src/composites      assemblies of the design system. Props in, callbacks out. No app state.
-//                       may use design-system
-//   src/design-system   tokens, fonts, primitives, colour maths. Knows nothing about this app.
-//                       may use only its own files
-//
-// Inside src/domain, the logic never reaches up to the screens:
-//   screens -> store -> looks, light-network
-//
-// A layer is entered through its door, an index file. rules.mjs checks what this file cannot:
-// that no file sits outside the layers, and that only the design system and composites hold a look.
 
 const LAYERS = '^src/(design-system|composites|domain)/';
 const LOOK_LIBRARIES = '^node_modules/(@base-ui|@fontsource)';

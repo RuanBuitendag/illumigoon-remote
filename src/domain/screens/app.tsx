@@ -38,7 +38,6 @@ export function App() {
   const pageVisit = useNavigation((navigation) => navigation.pageVisit);
   const room = rooms.find(({ id }) => id === roomId);
 
-  // A room can vanish under an open screen when its lights change room.
   useEffect(() => {
     if (roomId && !room) {
       closePage();

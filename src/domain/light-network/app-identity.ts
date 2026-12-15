@@ -5,7 +5,6 @@ function newIdentity() {
   return `app-${[...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 }
 
-// A Lock names the phone that holds it, so this id must survive a restart of the app.
 function loadIdentity() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);

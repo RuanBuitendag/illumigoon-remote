@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { gradientOf, LED_COUNT, type Colour, type StripRecording } from '../../design-system';
 import { recordPatch } from './patch-engine';
 
-// A preview plays a short recording of a look, so one engine serves every strip on the screen.
 
 export const SCAN_PREVIEW: PreviewSource = { kind: 'scan', key: 'scan' };
 
@@ -22,7 +21,6 @@ const SEAM_FRAMES = 15;
 const WARM_UP_SECONDS = 4;
 const FRAME_BYTES = LED_COUNT * 3;
 
-// The end of a take fades into its start, so the loop has no jump.
 function closeLoop(take: Uint8Array) {
   const frames = take.slice(0, LOOP_FRAMES * FRAME_BYTES);
   for (let frame = 0; frame < SEAM_FRAMES; frame++) {
@@ -36,7 +34,6 @@ function closeLoop(take: Uint8Array) {
   return frames;
 }
 
-// A colour that is bright enough to draw a control with, whatever the look.
 function tintOf(frames: Uint8Array) {
   const sum = [0, 0, 0] as [number, number, number];
   for (let byte = 0; byte < frames.length; byte++) sum[(byte % 3) as 0 | 1 | 2] += frames[byte]!;
@@ -65,7 +62,6 @@ const paletteAt = (colours: Colour[], position: number) => {
   return [between(from.r, to.r), between(from.g, to.g), between(from.b, to.b)] as const;
 };
 
-// A built-in look runs only on the light. Its colours, drifting, are the honest stand-in.
 function drawColours(colours: Colour[]) {
   const stops = colours.length > 1 ? colours : [...colours, ...colours];
   const frames = new Uint8Array(LOOP_FRAMES * FRAME_BYTES);
@@ -110,10 +106,8 @@ async function framesFor(source: PreviewSource) {
 
 const recordings = new Map<string, Recording>();
 
-// The engine holds one look at a time, so takes wait for each other.
 let lastTake: Promise<unknown> = Promise.resolve();
 
-// A take holds the screen until it ends, so the strips get a turn to draw between takes.
 const nextTask = () => new Promise((resolve) => window.setTimeout(resolve));
 
 function record(source: PreviewSource) {
@@ -138,13 +132,11 @@ export function requestRecording(source: PreviewSource) {
   return take;
 }
 
-// Dragging a control changes the look many times a second, and only the last value needs a take.
 const RETAKE_DELAY_MS = 120;
 
 export function useRecording(source: PreviewSource | null) {
   const [recording, setRecording] = useState<Recording | undefined>();
   const hasTake = useRef(false);
-  // The key names the source. A new object with the same key is the same look.
   const latestSource = useRef(source);
   const key = source?.key;
   useEffect(() => {

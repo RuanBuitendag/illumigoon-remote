@@ -1,7 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { ZeroConf } from '@mhaberler/capacitor-zeroconf-nsd';
 
-// The firmware advertises under both names for one release.
 const SERVICE_TYPES = ['_modulight._tcp.', '_illumigoon._tcp.'];
 
 type DiscoveryEvents = {
@@ -9,7 +8,6 @@ type DiscoveryEvents = {
   onLost: (name: string) => void;
 };
 
-// A browser has no Bonjour, so on localhost the addresses come from ?light=<address> in the URL.
 function discoverFromUrl({ onFound }: DiscoveryEvents) {
   for (const address of new URLSearchParams(location.search).getAll('light')) onFound(address, address);
 }

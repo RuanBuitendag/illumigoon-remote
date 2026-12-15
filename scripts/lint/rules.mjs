@@ -1,10 +1,3 @@
-// What the other linters cannot express. Run with `npm run lint:rules`.
-//
-//   - No file sits outside the layers. Only src/main.tsx may.
-//   - The domain holds no look: no CSS, no class names, no inline styles, no raw HTML controls.
-//   - Composites build on the design system: no raw controls, no raw colours, no inline look.
-//   - Only the design system holds raw colours, in TypeScript and in CSS.
-//   - The two CSS files stay with their layer.
 
 import fs from 'node:fs';
 import path from 'node:path';

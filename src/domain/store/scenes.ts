@@ -19,7 +19,6 @@ export function captureRooms(rooms: Room[], scope: string) {
   return Object.fromEntries(covered.map((room) => [room.id, captureRoom(room)]));
 }
 
-// A light that cannot play the look keeps its own, and still follows the power and the level.
 function applyToLight(light: Light, { isOn, brightness, lookName, animation }: SceneRoom) {
   const canShow = animation !== null && canPlay(light, animation);
   applyState([light], {
@@ -30,7 +29,6 @@ function applyToLight(light: Light, { isOn, brightness, lookName, animation }: S
   });
 }
 
-// Says which rooms the scene had to leave alone, because nobody can reach them or someone holds them.
 export function applyScene(scene: Scene, rooms: Room[]) {
   const leftOut: string[] = [];
   for (const [roomId, state] of Object.entries(scene.rooms)) {

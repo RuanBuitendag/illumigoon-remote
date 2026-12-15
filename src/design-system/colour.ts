@@ -38,7 +38,6 @@ export function colourToHsv({ r, g, b }: Colour): Hsv {
   };
 }
 
-// The colour of a black body at this temperature, in kelvin. Tanner Helland's fit.
 export function warmthToColour(kelvin: number): Colour {
   const k = kelvin / 100;
   const red = k <= 66 ? 255 : 329.7 * (k - 60) ** -0.1332;

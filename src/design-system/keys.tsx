@@ -11,7 +11,6 @@ type PressProps = {
   children: ReactNode;
 };
 
-// The one tap target with no look of its own. Layers above give it a layout through `className`.
 export function Press({ className, label, isPressed, disabled, onClick, children }: PressProps) {
   return (
     <button
