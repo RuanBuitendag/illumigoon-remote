@@ -1,0 +1,37 @@
+output:
+  - failure
+
+edit:
+  parallel: true
+  jobs:
+    - name: rules
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,py,c,cc,cpp,h,hpp,ino}"
+      exclude:
+        - "src/domain/looks/engine/**"
+      run: node_modules/.bin/ast-grep scan {files}
+    - name: oxlint
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: node_modules/.bin/oxlint --deny-warnings {files}
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: rules
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,py,c,cc,cpp,h,hpp,ino}"
+      exclude:
+        - "src/domain/looks/engine/**"
+      run: node_modules/.bin/ast-grep scan {staged_files}
+    - name: oxlint
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: node_modules/.bin/oxlint --deny-warnings {staged_files}
+    - name: types
+      run: npm run --silent lint:types
+
+pre-push:
+  jobs:
+    - name: rules
+      run: node_modules/.bin/ast-grep scan
+    - name: lint
+      run: npm run --silent lint
+    - name: verification-coverage
+      run: node .software-factory/bin/software-factory.mjs coverage

@@ -1,0 +1,75 @@
+id: no-skipped-tests-typescript
+language: TypeScript
+severity: error
+message: Focused and skipped tests are not allowed. A test that does not run proves nothing.
+note: |
+  Make the test pass by fixing the code, or fix the test if the behaviour changed on purpose.
+  Delete a test only when its behaviour is gone, and say so in the commit message.
+rule:
+  any:
+    - pattern: $T.only($$$)
+    - pattern: $T.skip($$$)
+    - pattern: $T.todo($$$)
+    - pattern: $T.skipIf($$$)($$$)
+    - pattern: xit($$$)
+    - pattern: xdescribe($$$)
+    - pattern: fit($$$)
+    - pattern: fdescribe($$$)
+constraints:
+  T:
+    regex: '^(it|test|describe|suite|bench)$'
+---
+id: no-skipped-tests-tsx
+language: Tsx
+severity: error
+message: Focused and skipped tests are not allowed. A test that does not run proves nothing.
+note: |
+  Make the test pass by fixing the code, or fix the test if the behaviour changed on purpose.
+  Delete a test only when its behaviour is gone, and say so in the commit message.
+rule:
+  any:
+    - pattern: $T.only($$$)
+    - pattern: $T.skip($$$)
+    - pattern: $T.todo($$$)
+    - pattern: $T.skipIf($$$)($$$)
+    - pattern: xit($$$)
+    - pattern: xdescribe($$$)
+    - pattern: fit($$$)
+    - pattern: fdescribe($$$)
+constraints:
+  T:
+    regex: '^(it|test|describe|suite|bench)$'
+---
+id: no-skipped-tests-javascript
+language: JavaScript
+severity: error
+message: Focused and skipped tests are not allowed. A test that does not run proves nothing.
+note: |
+  Make the test pass by fixing the code, or fix the test if the behaviour changed on purpose.
+  Delete a test only when its behaviour is gone, and say so in the commit message.
+rule:
+  any:
+    - pattern: $T.only($$$)
+    - pattern: $T.skip($$$)
+    - pattern: $T.todo($$$)
+    - pattern: $T.skipIf($$$)($$$)
+    - pattern: xit($$$)
+    - pattern: xdescribe($$$)
+    - pattern: fit($$$)
+    - pattern: fdescribe($$$)
+constraints:
+  T:
+    regex: '^(it|test|describe|suite|bench)$'
+---
+id: no-skipped-tests-python
+language: Python
+severity: error
+message: Skipped and expected-to-fail tests are not allowed. A test that does not run proves nothing.
+note: |
+  Make the test pass by fixing the code, or fix the test if the behaviour changed on purpose.
+  Delete a test only when its behaviour is gone, and say so in the commit message.
+rule:
+  any:
+    - kind: decorator
+      regex: 'pytest\.mark\.(skip|skipif|xfail)'
+    - pattern: pytest.skip($$$)

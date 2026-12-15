@@ -16,6 +16,7 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
+    "@ast-grep/cli": "^0.51.4",
     "@biomejs/biome": "^2.5.15",
     "@capacitor/cli": "8.5.3",
     "@types/react": "^19.3.0",
@@ -24,6 +25,7 @@
     "dependency-cruiser": "^18.7.0",
     "jscpd": "^4.3.0",
     "knip": "^6.44.0",
+    "lefthook": "^2.3.3",
     "oxlint": "^1.90.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.5"
