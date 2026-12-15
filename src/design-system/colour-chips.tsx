@@ -1,6 +1,5 @@
 import { Press } from './keys';
 
-// Any painted area: a swatch, a box of a palette, a bar of a gradient. `paint` is any CSS background.
 export function ColourFill({ paint, className }: { paint?: string; className: string }) {
   return <i className={className} style={paint ? { background: paint } : undefined} />;
 }

@@ -15,19 +15,16 @@ const bundleUrl = (version: string) =>
 async function readLatestRelease() {
   const response = await fetch(LATEST_RELEASE_URL);
   if (!response.ok) return null;
-  // The Web update workflow writes the SHA-256 of update.zip as the release notes.
   const { tag_name: version, body: checksum } = (await response.json()) as { tag_name: string; body: string };
   return { version, checksum: checksum.trim() };
 }
 
-// The plugin installs the bundle next time the app goes to the background.
 async function queueLatestBundle() {
   const release = await readLatestRelease();
   if (!release || release.version === APP_VERSION) return;
   const { version, checksum } = release;
   const { bundles } = await CapacitorUpdater.list();
   const known = bundles.find((bundle) => bundle.version === version);
-  // The plugin rolled this one back, so wait for a newer release.
   if (known?.status === 'error') return;
   const bundle = known ?? (await CapacitorUpdater.download({ url: bundleUrl(version), version, checksum }));
   await CapacitorUpdater.next({ id: bundle.id });
@@ -42,7 +39,6 @@ export function checkForUpdate() {
 
 export function startAppUpdate() {
   if (!Capacitor.isNativePlatform()) return;
-  // Without this call in 10 seconds, the plugin rolls back to the last good bundle.
   void CapacitorUpdater.notifyAppReady();
   checkForUpdate();
   document.addEventListener('visibilitychange', () => {

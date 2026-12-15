@@ -7,7 +7,6 @@ import type { PreviewSource } from '../looks/recordings';
 import { useFleet, type Light } from './fleet-store';
 import { useHousehold } from './household-store';
 
-// What the firmware shows by itself, or what only makes sense with a patch document.
 const HIDDEN_ANIMATIONS = new Set(['patch', 'identify', 'wifi_strength', 'progress_line']);
 
 export type Room = {
@@ -46,7 +45,6 @@ function toRoom(id: string, lights: Light[], settings: RoomSettings): Room {
   };
 }
 
-// A light joins a room with its first heartbeat, and it stays there when it stops answering.
 export function groupRooms(lights: Record<string, Light>, settings: RoomSettings): Room[] {
   const byRoom = new Map<string, Light[]>();
   for (const light of Object.values(lights)) {
@@ -101,8 +99,6 @@ export function defaultParams({ parameters }: Manifest) {
   return Object.fromEntries(parameters.map((parameter) => [parameter.key, parameter.default]));
 }
 
-// A patch brings its controls in its document, and `default` is the current position of each one.
-// A flat look is described by its manifest, and the light reports the values apart from it.
 export function currentControls(light: Light | undefined): Parameter[] {
   const animation = light?.animation;
   if (!animation) return [];

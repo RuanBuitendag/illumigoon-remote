@@ -9,7 +9,6 @@ type LookStripProps = {
   brightness?: number;
 };
 
-// A recording costs time, so a strip asks for one only once it comes into view.
 export function LookStrip({ source, shape, isOn, brightness }: LookStripProps) {
   const [isSeen, setSeen] = useState(false);
   const recording = useRecording(isSeen ? source : null);

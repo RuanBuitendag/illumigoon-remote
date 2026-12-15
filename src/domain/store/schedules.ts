@@ -2,7 +2,6 @@ import type { ScheduleChange, ScheduleEntry } from '../light-network/protocol';
 import type { Light } from './fleet-store';
 import type { SceneRoom } from './household-store';
 
-// A light refuses a whole entry over a change above this size, and it tells nobody.
 const MAX_CHANGE_BYTES = 512;
 const MAX_ENTRIES = 16;
 const ID_LENGTH = 10;
@@ -11,10 +10,8 @@ const EVERY_DAY = 127;
 const WEEKDAYS = 62;
 const WEEKENDS = 65;
 
-// The light names the change at `until` `then`. This is data for the wire, and nothing awaits it.
 const OFF_AT_END = JSON.parse('{"then":{"is_on":false}}') as Pick<ScheduleEntry, 'then'>;
 
-// Bit 0 of `days` is Sunday.
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
@@ -92,7 +89,6 @@ function whenText({ at, at_utc: atUtc, until, days }: ScheduleEntry) {
   return `${clockText(at ?? 0)}${end}, ${daysText(days)}`;
 }
 
-// Each light keeps its own copy of an entry, so the room reads them back and joins them by id.
 export function roomSchedules(lights: Light[]): RoomSchedule[] {
   const entries = new Map(lights.flatMap(({ schedule }) => schedule.map((entry) => [entry.id, entry] as const)));
   return [...entries.values()].map((entry) => ({

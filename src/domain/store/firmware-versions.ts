@@ -13,8 +13,6 @@ async function readLatestVersions(server: string) {
   return Object.fromEntries(Object.entries(latest).map(([channel, { version }]) => [channel, version]));
 }
 
-// A light names its own update server, so the app checks the server that the light will use.
-// A failed check shows no alert, because the alert offers to overwrite a working light.
 export function loadLatestVersions(server: string) {
   if (!server || askedServers.has(server)) return;
   askedServers.add(server);
@@ -28,7 +26,6 @@ export function loadLatestVersions(server: string) {
 
 const versionParts = (version: string) => /^v?(\d+(?:\.\d+)*)/.exec(version.trim())?.[1]?.split('.').map(Number);
 
-// Text order fails on versions: "1.2.99" sorts after "1.2.308".
 function isOlder(version: string, latest: string) {
   const mine = versionParts(version);
   const theirs = versionParts(latest);
@@ -42,7 +39,6 @@ function isOlder(version: string, latest: string) {
 
 type SoftwareFacts = { updateServer: string; softwareChannel: string; softwareVersion: string };
 
-// A channel that the server does not list gives no alert. It says nothing about the light.
 export function newVersionOf(light: SoftwareFacts, servers: Record<string, VersionsByChannel>) {
   const latest = servers[light.updateServer]?.[light.softwareChannel];
   return latest && isOlder(light.softwareVersion, latest) ? latest : null;

@@ -112,9 +112,6 @@ const LATER_CONTROLS = new Set(['palette', 'select']);
 
 const countOf = (slots: unknown) => Object.keys((slots as object | undefined) ?? {}).length;
 
-// A light reports the document it plays without its name. The shape of a document still says
-// which look it is: the names of its controls, and how many layers and modulators it has. A light
-// can still play a look from before it had palettes and options, so those do not count.
 function shapeOf(document: Record<string, unknown>) {
   const surface = (document.surface as Surface | undefined) ?? [];
   const controls = surface.filter(({ type = '' }) => !LATER_CONTROLS.has(type));
@@ -133,8 +130,6 @@ export const findPatchLook = (document: Record<string, unknown>): PatchLook | un
 const surfaceOf = (document: Record<string, unknown>) => (document.surface as Surface | undefined) ?? [];
 const controlId = ({ key, type }: Surface[number]) => `${key}:${type}`;
 
-// A light keeps the document it was sent, so after an app update it can play an older copy of a look.
-// This gives the new copy with the positions of the older one, or nothing when the copy is current.
 export function latestDocumentOf(document: Record<string, unknown>) {
   const look = findPatchLook(document);
   if (!look) return undefined;

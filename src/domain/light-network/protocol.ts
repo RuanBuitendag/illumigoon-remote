@@ -1,4 +1,3 @@
-// The wire format of a light. docs/MESSAGING_SPEC.md in the firmware repo is the full reference.
 
 import type { Colour } from '../../design-system';
 export type ParameterValue = number | boolean | Colour | Colour[];
@@ -36,7 +35,6 @@ export type Heartbeat = {
   firmware_version?: string;
   ota_tag?: string;
   ota_auto?: boolean;
-  // Only a light that keeps schedules sends this, so it also says that the light can.
   light_sched_hash?: number;
 };
 
@@ -48,8 +46,6 @@ export type ScheduleChange = {
   animation?: AnimationState;
 };
 
-// `at` and `until` are minutes after local midnight. `at_utc` is a one-off, and a light refuses
-// it together with `days`, `until` or `then`. A light also refuses any field it does not know.
 export type ScheduleEntry = {
   id: string;
   at?: number;

@@ -16,8 +16,6 @@ export const PATCH_LOOKS = Object.entries(patchFiles)
   .map(toLook)
   .sort((a, b) => a.name.localeCompare(b.name));
 
-// A patch starts at the positions it was authored with, because nothing reads `default`. A moved
-// control therefore goes in beside the document, both to a light and to the preview engine.
 export function withPositions(animation: AnimationState): AnimationState {
   if (animation.type !== 'patch') return animation;
   const surface = (animation.params.surface as Parameter[] | undefined) ?? [];

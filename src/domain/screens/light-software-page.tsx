@@ -5,7 +5,6 @@ import { newVersionOf, useLatestVersions } from '../store/firmware-versions';
 import { closePage } from '../store/navigation-store';
 import type { Room } from '../store/rooms';
 
-// A light restarts, restarts again and downloads in between, and it reports none of this.
 const UPDATE_WAIT_MS = 5 * 60000;
 
 function updateText({ softwareUpdate, softwareVersion }: Light) {

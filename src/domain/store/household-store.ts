@@ -3,7 +3,6 @@ import { persist } from 'zustand/middleware';
 import { STARTER_COLOUR_SETS } from '../../design-system';
 import type { AnimationState } from '../light-network/protocol';
 
-// Everything the lights do not keep themselves: it lives on this phone.
 
 export type SceneRoom = {
   isOn: boolean;
@@ -15,7 +14,7 @@ export type SceneRoom = {
 export type Scene = {
   id: string;
   name: string;
-  scope: string; // `house`, or the id of the one room it covers
+  scope: string;
   rooms: Record<string, SceneRoom>;
 };
 

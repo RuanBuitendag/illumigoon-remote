@@ -82,7 +82,6 @@ export function libraryFor(lights: Light[], savedLooks: SavedLook[]) {
   return groups.filter(({ looks }) => looks.length > 0);
 }
 
-// The note under a look that some lights in the room cannot play.
 export function partOfRoomNote(look: LibraryLook, lights: Light[]) {
   if (look.lights.length === lights.length) return null;
   return `Plays on ${look.lights.map(({ name }) => name).join(', ')} only`;

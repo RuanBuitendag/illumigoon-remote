@@ -144,7 +144,6 @@ export function ColourEditor(props: ColourEditorProps) {
     onChange(next);
   };
 
-  // A picked swatch goes in the open slot, and the next slot opens, so a set is quick to fill in.
   const place = (colour: string) => {
     change(replaceAt(colours, selected, colour));
     setSelected(Math.min(colours.length - 1, selected + 1));

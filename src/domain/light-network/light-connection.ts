@@ -30,8 +30,6 @@ export type LightEvents = {
   onOffline: () => void;
 };
 
-// One socket to one light. A Master also forwards the heartbeats of other lights on this socket,
-// so everything that does not come from this light is dropped.
 export class LightConnection {
   private socket: WebSocket | null = null;
   private deviceId: string | null = null;
@@ -61,7 +59,6 @@ export class LightConnection {
     this.socket.send(toEnvelope({ type, id: this.nextId++, source: APP_IDENTITY, target, payload }));
   }
 
-  // For drags: a light takes the latest value at a steady rate, not one message per touch event.
   sendSampled(writeKey: string, type: string, payload: object) {
     this.pendingWrites.set(writeKey, () => this.send(type, payload));
     this.writeTimer ??= window.setTimeout(() => this.flushWrites(), WRITE_SAMPLE_MS);
@@ -165,8 +162,6 @@ export class LightConnection {
     this.events.onHeartbeat(heartbeat);
     this.readScheduleWhenChanged(heartbeat);
     if (heartbeat.state_hash === this.lastStateHash) return;
-    // The reply for a long look can need more memory than the light has in one piece, and a failed
-    // allocation restarts it. After a write from this app the app already holds that state.
     const isOwnWrite = Date.now() < this.ownWriteUntil;
     if (this.lastStateHash !== undefined && !isOwnWrite) this.send('light_state_req');
     this.lastStateHash = heartbeat.state_hash;
